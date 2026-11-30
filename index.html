@@ -57,139 +57,41 @@
 
     <main id="main">
 
-    <!-- Hero: a walk living room -> kitchen -> pool deck (video: js/hero-video.js; ?3d = the old Three.js tour, js/hero-3d.js).
-         The section is tall and the stage sticks to the screen while the visitor scrolls; js/home.js turns the scroll
-         into progress (rooms, captions). Without the video, three still images of the rooms crossfade. -->
-    <section class="hero" id="showroom" aria-labelledby="hero-title" data-header-dark>
-        <div class="hero-stage">
-            <div class="hero-media" aria-hidden="true">
-            <picture class="hero-still is-active" data-room="0">
-                <source media="(max-width: 1023px)" srcset="assets/images/hero/showroom-1-mobile.webp?v=20261118" width="780" height="1688">
-                <img src="assets/images/hero/showroom-1.webp?v=20261118" alt="" width="1600" height="1000" fetchpriority="high" data-no-srcset>
+    <!-- Hero: metallic epoxy poured live over bare concrete (js/hero-pour.js, WebGL). The chips pour another color.
+         Without WebGL or JS, a still of the finished floor (made with index.html?still) is shown instead. -->
+    <section class="hero" id="hero" aria-labelledby="hero-title" data-header-dark>
+        <div class="hero-media" aria-hidden="true">
+            <picture class="pour-poster">
+                <source media="(max-width: 767px)" srcset="assets/images/hero/pour-mobile.webp" width="780" height="1688">
+                <img src="assets/images/hero/pour.webp" alt="" width="1600" height="1000" loading="lazy" decoding="async" data-no-srcset>
             </picture>
-            <picture class="hero-still" data-room="1">
-                <source media="(max-width: 1023px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-srcset="assets/images/hero/showroom-2-mobile.webp?v=20261118" width="780" height="1688">
-                <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="assets/images/hero/showroom-2.webp?v=20261118" alt="" width="1600" height="1000" loading="eager" data-no-srcset>
-            </picture>
-            <picture class="hero-still" data-room="2">
-                <source media="(max-width: 1023px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-srcset="assets/images/hero/showroom-3-mobile.webp?v=20261118" width="780" height="1688">
-                <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="assets/images/hero/showroom-3.webp?v=20261118" alt="" width="1600" height="1000" loading="eager" data-no-srcset>
-            </picture>
-                <canvas class="hero-canvas" id="heroCanvas"></canvas>
-                <!-- photoreal walk-through (AI video), scrubbed by the scroll in js/hero-video.js -->
-                <video class="hero-video" muted playsinline preload="auto" disablepictureinpicture tabindex="-1" data-src="assets/video/tour.mp4" data-src-mobile="assets/video/tour-mobile.mp4"></video>
-            </div>
+            <canvas class="pour-canvas"></canvas>
+        </div>
 
-            <div class="hero-inner container-wide room-panel is-active" data-room="0">
-                <div class="hero-copy">
-                    <h1 id="hero-title" class="hero-title" data-split data-split-delay="150"><span class="sans">Epoxy floors,</span> <em>built layer by layer.</em></h1>
-                    <p class="hero-lead" data-reveal data-reveal-delay="550">Floor covering specialist for homes and businesses in Orlando, Tampa and Daytona Beach. Metallic, flake and 3D epoxy, pool decks, polished concrete and floor painting.</p>
-                    <div class="hero-actions" data-reveal data-reveal-delay="700">
-                        <a class="btn btn-primary" href="https://wa.me/13479986695?text=Hi%20Ale%20Floors!%20I'd%20like%20a%20free%20quote." target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#whatsapp"></use></svg><span>Get a Free Quote</span></a>
-                        <a class="btn btn-ghost" href="#work">See Our Work</a>
-                    </div>
+        <div class="hero-inner container-wide">
+            <div class="hero-copy">
+                <h1 id="hero-title" class="hero-title" data-split data-split-delay="150"><span class="sans">Epoxy floors,</span> <em>built layer by layer.</em></h1>
+                <p class="hero-lead" data-reveal data-reveal-delay="550">Floor covering specialist for homes and businesses in Orlando, Tampa and Daytona Beach. Metallic, flake and 3D epoxy, pool decks, polished concrete and floor painting.</p>
+                <div class="hero-actions" data-reveal data-reveal-delay="700">
+                    <a class="btn btn-primary" href="https://wa.me/13479986695?text=Hi%20Ale%20Floors!%20I'd%20like%20a%20free%20quote." target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#whatsapp"></use></svg><span>Get a Free Quote</span></a>
+                    <a class="btn btn-ghost" href="#work">See Our Work</a>
                 </div>
             </div>
+        </div>
 
-            <div class="room-caption room-panel" data-room="1">
-                <p class="room-name">Metallic Epoxy Kitchen</p>
-                <p>One seamless, glossy surface from the living room into the kitchen. Resistant to impacts, chemicals and daily wear, and easy to clean.</p>
-                <a class="btn btn-ghost btn-small" href="service.html#metallic">Metallic epoxy</a>
-            </div>
-
-            <div class="room-caption room-panel" data-room="2">
-                <p class="room-name">Polyaspartic Pool Deck</p>
-                <p>From the kitchen out to the pool: a non-slip flake finish made for sun, rain and bare feet. UV resistant, doesn't mold, with a lifetime guarantee against cracks.</p>
-                <a class="btn btn-ghost btn-small" href="service.html#pool">Pool decks</a>
-            </div>
-
-
-            <!-- the floor sample's layers, bottom to top; js/hero-3d.js pins each label next to its layer -->
-            <ol class="layer-labels" aria-label="The layers of a metallic epoxy floor">
-                <li>Primer</li>
-                <li>Base coat</li>
-                <li>Metallic</li>
-                <li>Top coat</li>
-            </ol>
-
-            <!-- floor cards: shown by js/hero-3d.js during each room's "floor moment" -->
-            <aside class="floor-card" data-room="0" aria-label="Metallic Epoxy">
-                <p class="floor-card-name">Metallic Epoxy</p>
-                <ul class="floor-card-list">
-                    <li>4-layer procedure, guaranteed quality and durability</li>
-                    <li>Impact resistant</li>
-                    <li>Ideal for living rooms, offices and other indoor spaces</li>
-                </ul>
-                <a class="btn btn-primary btn-small" href="https://wa.me/13479986695?text=Hi%20Ale%20Floors!%20I'd%20like%20a%20free%20quote%20for%20a%20metallic%20epoxy%20floor." target="_blank" rel="noopener">Get a Free Quote</a>
-            </aside>
-
-            <aside class="floor-card" data-room="1" aria-label="Metallic Epoxy Kitchen">
-                <p class="floor-card-name">Metallic Epoxy Kitchen</p>
-                <ul class="floor-card-list">
-                    <li>Seamless: no grout lines to trap dirt</li>
-                    <li>Resistant to impacts, chemicals and daily wear</li>
-                    <li>Easy to clean, made for busy kitchens</li>
-                </ul>
-                <a class="btn btn-primary btn-small" href="https://wa.me/13479986695?text=Hi%20Ale%20Floors!%20I'd%20like%20a%20free%20quote%20for%20a%20metallic%20epoxy%20kitchen%20floor." target="_blank" rel="noopener">Get a Free Quote</a>
-            </aside>
-
-            <aside class="floor-card" data-room="2" aria-label="Polyaspartic Pool Deck">
-                <p class="floor-card-name">Polyaspartic Pool Deck</p>
-                <ul class="floor-card-list">
-                    <li>10x more resistant than epoxy</li>
-                    <li>UV protection, impact resistant, doesn't mold</li>
-                    <li>Lifetime guarantee against cracks and defects</li>
-                </ul>
-                <div class="flake-picker" role="group" aria-label="Try a flake color on this floor">
-                    <span class="flake-picker-label">Try a color: <strong id="flakeName">Outback</strong></span>
-                    <div class="flake-chips">
-                    <button type="button" class="flake-chip" data-flake="Outback" aria-pressed="true" title="Outback"><img loading="lazy" decoding="async" src="assets/images/1-home/swatches/outback-64.webp" alt="" width="28" height="28" data-no-srcset><span class="sr-only">Outback</span></button>
-                    <button type="button" class="flake-chip" data-flake="Wombat" aria-pressed="false" title="Wombat"><img loading="lazy" decoding="async" src="assets/images/1-home/swatches/wombat-64.webp" alt="" width="28" height="28" data-no-srcset><span class="sr-only">Wombat</span></button>
-                    <button type="button" class="flake-chip" data-flake="Domino" aria-pressed="false" title="Domino"><img loading="lazy" decoding="async" src="assets/images/1-home/swatches/domino-64.webp" alt="" width="28" height="28" data-no-srcset><span class="sr-only">Domino</span></button>
-                    <button type="button" class="flake-chip" data-flake="Marlin" aria-pressed="false" title="Marlin"><img loading="lazy" decoding="async" src="assets/images/1-home/swatches/marlin-64.webp" alt="" width="28" height="28" data-no-srcset><span class="sr-only">Marlin</span></button>
-                    <button type="button" class="flake-chip" data-flake="Slate Stone" aria-pressed="false" title="Slate Stone"><img loading="lazy" decoding="async" src="assets/images/1-home/swatches/slateStone-64.webp" alt="" width="28" height="28" data-no-srcset><span class="sr-only">Slate Stone</span></button>
-                    <button type="button" class="flake-chip" data-flake="Cherokee" aria-pressed="false" title="Cherokee"><img loading="lazy" decoding="async" src="assets/images/1-home/swatches/cherokee-64.webp" alt="" width="28" height="28" data-no-srcset><span class="sr-only">Cherokee</span></button>
-                    </div>
-                </div>
-                <a class="btn btn-primary btn-small" href="https://wa.me/13479986695?text=Hi%20Ale%20Floors!%20I'd%20like%20a%20free%20quote%20for%20a%20pool%20deck." target="_blank" rel="noopener">Get a Free Quote</a>
-            </aside>
-
-            <!-- hotspots: js/hero-3d.js pins each one to its floor; js/home.js opens the cards -->
-            <button type="button" class="hotspot" data-room="0" aria-expanded="false" aria-controls="spot-0"><span class="sr-only">About Metallic Epoxy</span></button>
-            <div class="spot-card" id="spot-0" role="dialog" aria-label="Metallic Epoxy" hidden>
-                <p class="spot-title">Metallic Epoxy</p>
-                <p>From your luxurious living room to your office. Guaranteed quality and durability with our 4-layer procedure. Impact resistant and ideal for indoor use.</p>
-                <a class="btn btn-primary btn-small" href="https://wa.me/13479986695?text=Hi%20Ale%20Floors!%20I'd%20like%20a%20free%20quote." target="_blank" rel="noopener">Get a Free Quote</a>
-            </div>
-            <button type="button" class="hotspot" data-room="1" aria-expanded="false" aria-controls="spot-1"><span class="sr-only">About Metallic Epoxy in the kitchen</span></button>
-            <div class="spot-card" id="spot-1" role="dialog" aria-label="Metallic Epoxy Kitchen" hidden>
-                <p class="spot-title">Metallic Epoxy Kitchen</p>
-                <p>One seamless, glossy surface from the living room into the kitchen. Resistant to impacts, chemicals and daily wear, and easy to clean.</p>
-                <a class="btn btn-primary btn-small" href="https://wa.me/13479986695?text=Hi%20Ale%20Floors!%20I'd%20like%20a%20free%20quote." target="_blank" rel="noopener">Get a Free Quote</a>
-            </div>
-            <button type="button" class="hotspot" data-room="2" aria-expanded="false" aria-controls="spot-2"><span class="sr-only">About Polyaspartic Pool Deck</span></button>
-            <div class="spot-card" id="spot-2" role="dialog" aria-label="Polyaspartic Pool Deck" hidden>
-                <p class="spot-title">Polyaspartic Pool Deck</p>
-                <p>10x more resistant than epoxy. UV protection, impact resistant, doesn't mold, with lifetime guarantee against cracks and defects.</p>
-                <a class="btn btn-primary btn-small" href="https://wa.me/13479986695?text=Hi%20Ale%20Floors!%20I'd%20like%20a%20free%20quote." target="_blank" rel="noopener">Get a Free Quote</a>
-            </div>
-
-            <!-- tour controls: the arrow goes to the next room, "Skip the tour" jumps to the content below -->
-            <div class="tour-controls">
-                <button type="button" class="tour-next" aria-label="Next room"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-right"></use></svg></button>
-                <a class="tour-skip" href="#after-tour">Skip the tour</a>
-            </div>
-
-            <!-- shown while the 3D rooms load (js/hero-3d.js fills it in) -->
-            <div class="hero-loader" role="status" aria-live="polite" hidden>
-                <span class="hero-loader-bar" aria-hidden="true"><span class="hero-loader-fill"></span></span>
-                <span class="hero-loader-text">Loading the showroom <span class="hero-loader-pct">0%</span></span>
+        <div class="pour-colors">
+            <p class="pour-colors-label">Metallic epoxy <strong id="pourName">Onyx &amp; Copper</strong></p>
+            <div class="pour-chips" role="group" aria-label="Pour a metallic epoxy color">
+                <button type="button" class="pour-chip" aria-pressed="true" style="--chip: radial-gradient(circle at 30% 30%, #c9c3bb 0 12%, #a5603a 30%, #141214 68%)"><span class="sr-only">Onyx &amp; Copper</span></button>
+                <button type="button" class="pour-chip" aria-pressed="false" style="--chip: radial-gradient(circle at 30% 30%, #ffffff 0 10%, #dcdcda 32%, #6b6d72 78%)"><span class="sr-only">Pearl Silver</span></button>
+                <button type="button" class="pour-chip" aria-pressed="false" style="--chip: radial-gradient(circle at 30% 30%, #d9e6ec 0 10%, #4f93b5 34%, #07121c 76%)"><span class="sr-only">Ocean Blue</span></button>
+                <button type="button" class="pour-chip" aria-pressed="false" style="--chip: radial-gradient(circle at 30% 30%, #fff1d2 0 10%, #c9a878 34%, #241a12 76%)"><span class="sr-only">Champagne Gold</span></button>
             </div>
         </div>
     </section>
 
     <!-- Numbers -->
-    <section class="numbers" id="after-tour" tabindex="-1" data-header-dark aria-labelledby="numbers-title">
+    <section class="numbers" id="after-hero" data-header-dark aria-labelledby="numbers-title">
         <div class="container-wide">
             <h2 id="numbers-title" class="sr-only">Ale Floors in numbers</h2>
             <ul class="numbers-list" data-reveal-group>
@@ -600,7 +502,6 @@
     <script src="js/vendor/ScrollTrigger.min.js" defer></script>
     <script src="js/vendor/lenis.min.js" defer></script>
     <script src="js/home.js" defer></script>
-    <script src="js/hero-video.js?v=20261130" defer></script>
-    <script type="module" src="js/hero-3d.js"></script>
+    <script src="js/hero-pour.js" defer></script>
 </body>
 </html>
