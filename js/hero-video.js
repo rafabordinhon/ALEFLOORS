@@ -1,10 +1,11 @@
 // Ale Floors — home hero, video version: a photoreal walk living room -> kitchen -> pool deck
 // (AI video made in Higgsfield, assets/video/). Scrolling through the tall hero scrubs the video;
-// js/home.js keeps doing the rest with the same progress (captions, room bar, arrow, skip).
+// js/home.js keeps doing the rest with the same progress (captions, arrow, skip).
 //
 // It holds on each room (where the floor card shows) and moves between them:
 //   p 0.00-0.10 living room | 0.10-0.42 walk to the kitchen | 0.42-0.58 kitchen
 //   p 0.58-0.90 out to the pool | 0.90-1.00 pool deck
+// (js/home.js switches the captions halfway through each walk: keep both in step.)
 // The video is encoded with a keyframe every few frames so seeking is instant (see tools/make-hero-video.sh).
 // Without it (reduced motion, data saver, error) the still images stay, as before.
 // URL options: ?3d brings back the old Three.js tour (js/hero-3d.js); ?novideo shows the stills.
@@ -22,15 +23,44 @@
     const V = '?v=20261118';
     const small = window.matchMedia('(max-width: 1023px)').matches;
     const url = (small ? video.dataset.srcMobile : video.dataset.src) + V;
+
+    // iPhone/iPad (and every browser on iOS) only decode a video that is muted + inline, and only
+    // after it has played once: until then seeking shows nothing and 'loadeddata' may never fire.
     video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.setAttribute('muted', '');
+    video.setAttribute('playsinline', '');
+    video.setAttribute('webkit-playsinline', '');
+
     // Load the whole file and play it from memory: scrubbing needs a seekable video, and a video
     // streamed from a server without Range support (python -m http.server, some CDNs) can't seek.
     // The file is small (2-7 MB) and the hero needs all of it anyway. If fetch fails, stream it.
+    // The blob gets an explicit type: Safari refuses a blob video without one.
     fetch(url)
         .then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); })
-        .then((blob) => URL.createObjectURL(blob))
+        .then((blob) => URL.createObjectURL(new Blob([blob], { type: 'video/mp4' })))
         .catch(() => url)
-        .then((src) => { video.src = src; video.load(); });
+        .then((src) => {
+            video.src = src;
+            video.load();
+            prime();
+        });
+
+    // "Unlock" the video for scrubbing: a muted inline play() is allowed without a tap; it is paused
+    // right away. In iOS Low Power Mode play() is refused, so it is tried again on the first touch.
+    let primed = false;
+    function prime() {
+        if (primed) return;
+        let attempt;
+        try { attempt = video.play(); } catch (error) { return; }
+        if (attempt && typeof attempt.then === 'function') {
+            attempt.then(() => { primed = true; video.pause(); onReady(); }).catch(() => {});
+        }
+    }
+    const primeOnTouch = () => { if (!primed && video.src) prime(); };
+    window.addEventListener('touchstart', primeOnTouch, { passive: true, once: true });
+    window.addEventListener('pointerdown', primeOnTouch, { passive: true, once: true });
 
     // scroll progress -> video time (in parts of the video: 0 = start, 1 = end)
     const KEYS = [[0, 0], [0.10, 0], [0.42, 2 / 3], [0.58, 2 / 3], [0.90, 1], [1, 1]];
@@ -52,18 +82,24 @@
         if (range <= 0) return 0;
         return Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / range));
     };
+    const end = () => Math.max(0, (video.duration || 0) - 0.05);
 
     let ready = false;
     let shown = 0;          // smoothed time, seconds
     let running = false;
     let raf = 0;
+    let last = 0;
+    let onScreen = true;
 
-    const frame = () => {
+    const frame = (now) => {
         raf = 0;
         if (!running) return;
+        const dt = Math.min(0.1, last ? (now - last) / 1000 : 1 / 60);
+        last = now;
         const p = progress();
-        const target = partAt(p) * Math.max(0, video.duration - 0.05);
-        shown += (target - shown) * 0.08; // follows the scroll gently (lower = smoother, slower)
+        const target = partAt(p) * end();
+        // follows the scroll gently, at the same speed on 60 Hz and 120 Hz screens (higher = snappier)
+        shown += (target - shown) * (1 - Math.exp(-5 * dt));
         if (Math.abs(target - shown) < 0.004) shown = target;
         if (!video.seeking && Math.abs(video.currentTime - shown) > 0.02) video.currentTime = shown;
 
@@ -74,21 +110,41 @@
 
         raf = window.requestAnimationFrame(frame);
     };
-    const play = () => { if (ready && !running) { running = true; raf = window.requestAnimationFrame(frame); } };
+    const play = () => {
+        if (ready && onScreen && !document.hidden && !running) {
+            running = true;
+            last = 0;
+            raf = window.requestAnimationFrame(frame);
+        }
+    };
     const stop = () => { running = false; if (raf) window.cancelAnimationFrame(raf); raf = 0; };
 
-    video.addEventListener('loadeddata', () => {
-        if (ready) return;
+    // the first frame is ready (desktop browsers: 'loadeddata'; iOS: once the priming play() worked)
+    function onReady() {
+        if (ready || !video.duration) return;
         ready = true;
-        video.pause();
-        shown = partAt(progress()) * Math.max(0, video.duration - 0.05);
+        if (!video.paused) video.pause();
+        shown = partAt(progress()) * end();
         video.currentTime = shown;
         document.documentElement.classList.add('has-video');
+        window.removeEventListener('touchstart', primeOnTouch);
+        window.removeEventListener('pointerdown', primeOnTouch);
         play();
-    }, { once: true });
-    video.addEventListener('error', () => { stop(); video.remove(); });
+    }
+    video.addEventListener('loadeddata', onReady);
+    video.addEventListener('canplay', onReady);
+    // never let it run on its own (a primed play() can start it for a moment)
+    video.addEventListener('playing', () => { if (ready || primed) video.pause(); });
+    video.addEventListener('error', () => {
+        stop();
+        document.documentElement.classList.remove('has-video');
+        video.remove();
+    });
 
     // only work while the hero is on screen
-    new IntersectionObserver(([entry]) => (entry.isIntersecting ? play() : stop())).observe(hero);
+    new IntersectionObserver(([entry]) => {
+        onScreen = entry.isIntersecting;
+        if (onScreen) play(); else stop();
+    }).observe(hero);
     document.addEventListener('visibilitychange', () => (document.hidden ? stop() : play()));
 })();

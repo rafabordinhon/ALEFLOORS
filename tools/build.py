@@ -58,7 +58,7 @@ AREAS = ["Orlando, FL", "Tampa, FL", "Daytona Beach, FL"]
 PAGES = {
     # home: GSAP + ScrollTrigger + Lenis (smooth scroll, served locally because of the CSP) before home.js
     "index.html": {"nav": "index.html", "schema": "business", "css": ["home"],
-                   "js": ["vendor/gsap.min", "vendor/ScrollTrigger.min", "vendor/lenis.min", "home", "hero-video?v=20261118c"], "modules": ["hero-3d"]},
+                   "js": ["vendor/gsap.min", "vendor/ScrollTrigger.min", "vendor/lenis.min", "home", "hero-video?v=20261130"], "modules": ["hero-3d"]},
     "service.html": {"nav": "service.html", "css": ["services"]},
     "about.html": {"nav": "about.html", "css": ["about"], "schema": "business"},
     "contact.html": {"nav": "contact.html", "css": ["contact"], "js": ["contact"], "schema": "business"},
@@ -531,6 +531,7 @@ def write_support_files(pages: list) -> None:
         lines.append(f"{old}.html  {new}  301")
     # project files that should not be public when the whole folder is deployed
     lines.append("/tools/*  /404.html  404!")
+    lines.append("/docs/*  /404.html  404!")
     lines.append("/README.md  /404.html  404!")
     (ROOT / "_redirects").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 

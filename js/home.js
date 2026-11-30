@@ -175,9 +175,17 @@
         const panels = $$('.room-panel', hero);
         const stills = $$('.hero-still', hero);
         const navItems = $$('.room-nav-item', hero);
-        const ROOM_AT = [0, 0.24, 0.68];          // progress where each room starts
+        // progress where each room's caption takes over. The video (js/hero-video.js, the default)
+        // walks 0.10-0.42 to the kitchen and 0.58-0.90 to the pool: captions switch halfway there.
+        // The old 3D tour (?3d, js/hero-3d.js) has its own camera stops.
+        const is3d = () => document.documentElement.classList.contains('has-3d');
+        const ROOM_AT_VIDEO = [0, 0.3, 0.78];
+        const ROOM_AT_3D = [0, 0.24, 0.68];
+        let ROOM_AT = ROOM_AT_VIDEO;
         const SCROLL_TO = [0, 0.5, 0.97];         // where the room-nav buttons take you
-        const STOPS = [0.05, 0.5, 0.96];          // where the "next room" arrow takes you (camera holds)
+        // where the "next room" arrow takes you: the middle of each room's hold (video) / camera stop (3D)
+        const STOPS_VIDEO = [0.5, 0.95];
+        const STOPS_3D = [0.05, 0.5, 0.96];
         let room = -1;
         let ticking = false;
 
@@ -242,6 +250,7 @@
 
         const update = () => {
             ticking = false;
+            ROOM_AT = is3d() ? ROOM_AT_3D : ROOM_AT_VIDEO;
             const p = progress();
             setRoom(p >= ROOM_AT[2] ? 2 : p >= ROOM_AT[1] ? 1 : 0);
             // the active room's bar fills from its start to the next room's start
@@ -277,7 +286,7 @@
         const leaveTour = () => scrollToY(heroTop() + hero.offsetHeight, () => after && after.focus({ preventScroll: true }));
         if (next) next.addEventListener('click', () => {
             const p = progress();
-            const stop = STOPS.find((s) => s > p + 0.02);
+            const stop = (is3d() ? STOPS_3D : STOPS_VIDEO).find((s) => s > p + 0.02);
             if (stop === undefined) leaveTour();
             else scrollToY(topFor(stop));
         });

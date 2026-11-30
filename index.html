@@ -57,9 +57,9 @@
 
     <main id="main">
 
-    <!-- Hero: a walk through a 3-room showroom (video: js/hero-video.js; ?3d = the old Three.js tour, js/hero-3d.js). The section is tall and the
-         stage sticks to the screen while the visitor scrolls; js/home.js turns the scroll into
-         progress (rooms, captions). Without 3D, three still renders of the rooms crossfade. -->
+    <!-- Hero: a walk living room -> kitchen -> pool deck (video: js/hero-video.js; ?3d = the old Three.js tour, js/hero-3d.js).
+         The section is tall and the stage sticks to the screen while the visitor scrolls; js/home.js turns the scroll
+         into progress (rooms, captions). Without the video, three still images of the rooms crossfade. -->
     <section class="hero" id="showroom" aria-labelledby="hero-title" data-header-dark>
         <div class="hero-stage">
             <div class="hero-media" aria-hidden="true">
@@ -98,9 +98,9 @@
             </div>
 
             <div class="room-caption room-panel" data-room="2">
-                <p class="room-name">Flake / Polyaspartic Deck</p>
-                <p>Flake Epoxy is the most common solution, widely used in garages and common areas. Non-slip and resistant, perfect for outdoor areas with sun, rain, and heavy weights.</p>
-                <a class="btn btn-ghost btn-small" href="service.html#garage">Flake floors</a>
+                <p class="room-name">Polyaspartic Pool Deck</p>
+                <p>From the kitchen out to the pool: a non-slip flake finish made for sun, rain and bare feet. UV resistant, doesn't mold, with a lifetime guarantee against cracks.</p>
+                <a class="btn btn-ghost btn-small" href="service.html#pool">Pool decks</a>
             </div>
 
 
@@ -363,7 +363,7 @@
 
         <dialog class="lightbox" id="lightbox" aria-label="Project photo">
             <figure class="lightbox-figure">
-                <img loading="lazy" decoding="async" class="lightbox-img" src="data:," loading="eager" alt="">
+                <img decoding="async" class="lightbox-img" src="data:," loading="eager" alt="">
                 <figcaption class="lightbox-caption"></figcaption>
             </figure>
             <button type="button" class="lightbox-btn lightbox-close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#x"></use></svg></button>
@@ -600,7 +600,7 @@
     <script src="js/vendor/ScrollTrigger.min.js" defer></script>
     <script src="js/vendor/lenis.min.js" defer></script>
     <script src="js/home.js" defer></script>
-    <script src="js/hero-video.js?v=20261118c" defer></script>
+    <script src="js/hero-video.js?v=20261130" defer></script>
     <script type="module" src="js/hero-3d.js"></script>
 </body>
 </html>
