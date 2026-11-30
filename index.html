@@ -182,35 +182,54 @@
         </div>
     </section>
 
-    <!-- Process -->
+    <!-- Process: the 4-layer epoxy flake floor, built in 3D while the visitor scrolls (js/layers-3d.js).
+         The section gets tall and its stage sticks to the screen (.is-layered). Without WebGL2, or with
+         reduced motion, it stays the plain list of four steps. -->
     <section class="section process" id="process" aria-labelledby="process-title">
-        <div class="container-wide">
-            <div class="section-head" data-reveal>
-                <h2 id="process-title" class="title"><span class="sans">Our process</span> <em>Professional installation steps</em></h2>
-                <p>Quality results through our proven 4-layer epoxy flake procedure.</p>
+        <div class="process-track">
+            <div class="process-stage">
+                <div class="container-wide process-layout">
+                    <div class="process-copy">
+                        <div class="section-head" data-reveal>
+                            <h2 id="process-title" class="title"><span class="sans">Our process</span> <em>Built layer by layer</em></h2>
+                            <p>Quality results through our proven 4-layer epoxy flake procedure.</p>
+                        </div>
+                        <ol class="steps" data-reveal-group>
+                            <li class="step" data-reveal>
+                                <span class="step-number" aria-hidden="true">01</span>
+                                <h3>Surface preparation</h3>
+                                <p>Thorough cleaning and grinding to ensure optimal adhesion.</p>
+                            </li>
+                            <li class="step" data-reveal>
+                                <span class="step-number" aria-hidden="true">02</span>
+                                <h3>Primer application</h3>
+                                <p>High-quality primer coat for maximum durability.</p>
+                            </li>
+                            <li class="step" data-reveal>
+                                <span class="step-number" aria-hidden="true">03</span>
+                                <h3>Base &amp; flake layer</h3>
+                                <p>Application of colored base and decorative flakes.</p>
+                            </li>
+                            <li class="step" data-reveal>
+                                <span class="step-number" aria-hidden="true">04</span>
+                                <h3>Topcoat sealing</h3>
+                                <p>Premium clear coat for protection and shine.</p>
+                            </li>
+                        </ol>
+                    </div>
+                    <div class="process-visual" aria-hidden="true">
+                        <canvas class="layers-canvas"></canvas>
+                        <!-- labels pinned next to each layer by js/layers-3d.js -->
+                        <ul class="layer-tags">
+                            <li>Concrete slab</li>
+                            <li>Primer</li>
+                            <li>Base coat + flakes</li>
+                            <li>Top coat</li>
+                            <li class="layer-tag-final">Finished floor</li>
+                        </ul>
+                    </div>
+                </div>
             </div>
-            <ol class="steps" data-reveal-group>
-                <li class="step" data-reveal>
-                    <span class="step-number" aria-hidden="true">01</span>
-                    <h3>Surface preparation</h3>
-                    <p>Thorough cleaning and grinding to ensure optimal adhesion.</p>
-                </li>
-                <li class="step" data-reveal>
-                    <span class="step-number" aria-hidden="true">02</span>
-                    <h3>Primer application</h3>
-                    <p>High-quality primer coat for maximum durability.</p>
-                </li>
-                <li class="step" data-reveal>
-                    <span class="step-number" aria-hidden="true">03</span>
-                    <h3>Base &amp; flake layer</h3>
-                    <p>Application of colored base and decorative flakes.</p>
-                </li>
-                <li class="step" data-reveal>
-                    <span class="step-number" aria-hidden="true">04</span>
-                    <h3>Topcoat sealing</h3>
-                    <p>Premium clear coat for protection and shine.</p>
-                </li>
-            </ol>
         </div>
     </section>
 
@@ -503,5 +522,6 @@
     <script src="js/vendor/lenis.min.js" defer></script>
     <script src="js/home.js" defer></script>
     <script src="js/hero-pour.js" defer></script>
+    <script type="module" src="js/layers-3d.js"></script>
 </body>
 </html>

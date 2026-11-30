@@ -8,24 +8,31 @@ HTML + CSS + JavaScript puro, hospedado no Netlify. Não precisa de build para p
 ```
 *.html                  páginas (index, service, about, contact, blog, blog-*, privacy, terms, thank-you, 404)
 css/base.css            sistema visual: cores, fontes, botões, menu, rodapé, animações, FAQ
-css/home.css            home (hero 3D, números, serviços, obras, cores, depoimentos, mapa)
+css/home.css            home (hero do epóxi derramado, números, serviços, camadas 3D, obras, cores, depoimentos, mapa)
 css/pages.css           páginas internas (cabeçalho escuro, títulos, CTA, páginas legais)
 css/<página>.css        estilos específicos de cada página interna
 js/script.js            menu, header, animações, contadores, antes/depois, Google Analytics
-js/home.js              home: quadro de cores e lightbox da galeria
-js/hero-3d.js           hero: passeio 3D por 3 ambientes de showroom (Three.js); sem WebGL/celular fraco
-                        mostra as imagens showroom-1..3 (geradas da cena com ?shot=0|1|2)
-js/vendor/              Three.js 0.170.0 (servido pelo próprio site)
+js/home.js              home: rolagem suave (Lenis), quadro de cores e lightbox da galeria
+js/hero-pour.js         hero: epóxi metálico derramado ao vivo sobre concreto (WebGL puro, sem biblioteca);
+                        os chips trocam a cor. Sem WebGL: assets/images/hero/pour*.webp (gerada com ?still)
+js/layers-3d.js         seção "Built layer by layer": o piso de 4 camadas montado em 3D com a rolagem (Three.js,
+                        só baixado perto da seção). Sem WebGL2 ou com movimento reduzido: lista simples dos passos
+js/vendor/              Three.js 0.170.0, GSAP + ScrollTrigger e Lenis (servidos pelo próprio site)
 js/blog.js              filtro + paginação do blog
 js/contact.js           formulário (Netlify Forms + WhatsApp)
 assets/icons.svg        todos os ícones do site
-assets/images/          imagens em WebP (+ cópias -600 para celular); hero/ = texturas e fallback do 3D
+assets/images/          imagens em WebP (+ cópias -600 para celular); hero/ = imagem de reserva do hero e textura de concreto
 tools/build.py          sincroniza <head>, menu, rodapé e gera sitemap/robots/_headers/_redirects
 tools/optimize-images.py converte novas fotos para WebP no tamanho certo
-tools/make-hero-textures.py gera as texturas do 3D (piso metálico, flake, concreto, reboco)
+tools/serve.mjs         servidor local para testar (node tools/serve.mjs → http://127.0.0.1:8765/)
 _headers, _redirects    configuração do Netlify (gerados pelo build.py)
 docs/redesign/          estrutura e plano do redesign
 ```
+
+## Home anterior (passeio em vídeo)
+
+A home com o vídeo sala → cozinha → piscina e o tour 3D ficou guardada na tag `home-tour-video`
+(`git checkout home-tour-video -- .` traz os arquivos de volta).
 
 ## Ver localmente
 

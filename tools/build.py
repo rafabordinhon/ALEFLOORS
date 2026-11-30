@@ -58,7 +58,7 @@ AREAS = ["Orlando, FL", "Tampa, FL", "Daytona Beach, FL"]
 PAGES = {
     # home: GSAP + ScrollTrigger + Lenis (smooth scroll, served locally because of the CSP) before home.js
     "index.html": {"nav": "index.html", "schema": "business", "css": ["home"],
-                   "js": ["vendor/gsap.min", "vendor/ScrollTrigger.min", "vendor/lenis.min", "home", "hero-pour"]},
+                   "js": ["vendor/gsap.min", "vendor/ScrollTrigger.min", "vendor/lenis.min", "home", "hero-pour"], "modules": ["layers-3d"]},
     "service.html": {"nav": "service.html", "css": ["services"]},
     "about.html": {"nav": "about.html", "css": ["about"], "schema": "business"},
     "contact.html": {"nav": "contact.html", "css": ["contact"], "js": ["contact"], "schema": "business"},
@@ -264,7 +264,7 @@ def build_footer(cfg: dict) -> str:
             social.append(f'<span class="footer-social-placeholder" title="Instagram link coming soon">{icon(key)}<span>Instagram (coming soon)</span></span>')
     social_block = "\n                        ".join(social)
     scripts = ["script"] + cfg.get("js", [])
-    # an entry may carry a cache-busting version: "hero-video?v=..." -> js/hero-video.js?v=...
+    # an entry may carry a cache-busting version: "home?v=..." -> js/home.js?v=...
     script_tags = "\n".join(
         f'    <script src="js/{js.partition("?")[0]}.js{"?" + js.partition("?")[2] if "?" in js else ""}" defer></script>'
         for js in scripts)
