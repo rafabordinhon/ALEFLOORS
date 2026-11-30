@@ -57,36 +57,81 @@
 
     <main id="main">
 
-    <!-- Hero: metallic epoxy poured live over bare concrete (js/hero-pour.js, WebGL). The chips pour another color.
-         Without WebGL or JS, a still of the finished floor (made with index.html?still) is shown instead. -->
-    <section class="hero" id="hero" aria-labelledby="hero-title" data-header-dark>
-        <div class="hero-media" aria-hidden="true">
-            <picture class="pour-poster">
-                <source media="(max-width: 767px)" srcset="assets/images/hero/pour-mobile.webp" width="780" height="1688">
-                <img src="assets/images/hero/pour.webp" alt="" width="1600" height="1000" loading="lazy" decoding="async" data-no-srcset>
-            </picture>
-            <canvas class="pour-canvas"></canvas>
-        </div>
+    <!-- Hero: a walk through a house while its floors are installed (js/hero-tour.js, WebGL): the living room's
+         metallic epoxy is poured when the page opens; scrolling goes on to the kitchen (flakes), the pool deck
+         (polyaspartic) and the garage (flakes). Photos: assets/images/tour/ (bare concrete / finished, same camera).
+         Without WebGL, JS or with reduced motion: the finished living room, one screen tall. -->
+    <section class="hero tour" id="hero" data-room="0" aria-labelledby="hero-title" data-header-dark>
+        <div class="tour-stage">
+            <div class="tour-media" aria-hidden="true">
+                <picture class="tour-poster">
+                    <source media="(max-aspect-ratio: 9/10)" srcset="assets/images/tour/living-m-before.webp?v=20261130" width="780" height="1518">
+                    <img src="assets/images/tour/living-before.webp?v=20261130" alt="" width="1600" height="1000" fetchpriority="high" data-no-srcset>
+                </picture>
+                <picture class="tour-still">
+                    <source media="(max-aspect-ratio: 9/10)" srcset="assets/images/tour/living-m.webp?v=20261130" width="780" height="1518">
+                    <img src="assets/images/tour/living.webp?v=20261130" alt="" width="1600" height="1000" loading="lazy" decoding="async" data-no-srcset>
+                </picture>
+                <canvas class="tour-canvas"></canvas>
+            </div>
 
-        <div class="hero-inner container-wide">
-            <div class="hero-copy">
-                <h1 id="hero-title" class="hero-title" data-split data-split-delay="150"><span class="sans">Epoxy floors,</span> <em>built layer by layer.</em></h1>
-                <p class="hero-lead" data-reveal data-reveal-delay="550">Floor covering specialist for homes and businesses in Orlando, Tampa and Daytona Beach. Metallic, flake and 3D epoxy, pool decks, polished concrete and floor painting.</p>
-                <div class="hero-actions" data-reveal data-reveal-delay="700">
-                    <a class="btn btn-primary" href="https://wa.me/13479986695?text=Hi%20Ale%20Floors!%20I'd%20like%20a%20free%20quote." target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#whatsapp"></use></svg><span>Get a Free Quote</span></a>
-                    <a class="btn btn-ghost" href="#work">See Our Work</a>
+            <div class="hero-inner container-wide tour-intro">
+                <div class="hero-copy">
+                    <h1 id="hero-title" class="hero-title" data-split data-split-delay="150"><span class="sans">Epoxy floors,</span> <em>built layer by layer.</em></h1>
+                    <p class="hero-lead" data-reveal data-reveal-delay="550">Floor covering specialist for homes and businesses in Orlando, Tampa and Daytona Beach. Metallic, flake and 3D epoxy, pool decks, polished concrete and floor painting.</p>
+                    <div class="hero-actions" data-reveal data-reveal-delay="700">
+                        <a class="btn btn-primary" href="https://wa.me/13479986695?text=Hi%20Ale%20Floors!%20I'd%20like%20a%20free%20quote." target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#whatsapp"></use></svg><span>Get a Free Quote</span></a>
+                        <a class="btn btn-ghost" href="#work">See Our Work</a>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <div class="pour-colors">
-            <p class="pour-colors-label">Metallic epoxy <strong id="pourName">Onyx &amp; Copper</strong></p>
-            <div class="pour-chips" role="group" aria-label="Pour a metallic epoxy color">
-                <button type="button" class="pour-chip" aria-pressed="true" style="--chip: radial-gradient(circle at 30% 30%, #c9c3bb 0 12%, #a5603a 30%, #141214 68%)"><span class="sr-only">Onyx &amp; Copper</span></button>
-                <button type="button" class="pour-chip" aria-pressed="false" style="--chip: radial-gradient(circle at 30% 30%, #ffffff 0 10%, #dcdcda 32%, #6b6d72 78%)"><span class="sr-only">Pearl Silver</span></button>
-                <button type="button" class="pour-chip" aria-pressed="false" style="--chip: radial-gradient(circle at 30% 30%, #d9e6ec 0 10%, #4f93b5 34%, #07121c 76%)"><span class="sr-only">Ocean Blue</span></button>
-                <button type="button" class="pour-chip" aria-pressed="false" style="--chip: radial-gradient(circle at 30% 30%, #fff1d2 0 10%, #c9a878 34%, #241a12 76%)"><span class="sr-only">Champagne Gold</span></button>
-            </div>
+            <!-- one card per room, shown once its floor is done -->
+            <aside class="tour-card" data-room="0" aria-label="Metallic Epoxy">
+                <p class="tour-card-step">01 / 04 &middot; Living room</p>
+                <p class="tour-card-name">Metallic Epoxy</p>
+                <ul class="tour-card-list">
+                    <li>4-layer procedure, guaranteed quality and durability</li>
+                    <li>Impact resistant</li>
+                    <li>Ideal for living rooms, offices and other indoor spaces</li>
+                </ul>
+                <a class="btn btn-primary btn-small" href="https://wa.me/13479986695?text=Hi%20Ale%20Floors!%20I'd%20like%20a%20free%20quote%20for%20a%20metallic%20epoxy%20floor." target="_blank" rel="noopener">Get a Free Quote</a>
+            </aside>
+            <aside class="tour-card" data-room="1" aria-label="Flake Epoxy Kitchen">
+                <p class="tour-card-step">02 / 04 &middot; Kitchen</p>
+                <p class="tour-card-name">Flake Epoxy Kitchen</p>
+                <ul class="tour-card-list">
+                    <li>Seamless: no grout lines to trap dirt</li>
+                    <li>Resistant to impacts, chemicals and daily wear</li>
+                    <li>Non-slip and easy to clean</li>
+                </ul>
+                <a class="btn btn-primary btn-small" href="https://wa.me/13479986695?text=Hi%20Ale%20Floors!%20I'd%20like%20a%20free%20quote%20for%20a%20flake%20epoxy%20kitchen%20floor." target="_blank" rel="noopener">Get a Free Quote</a>
+            </aside>
+            <aside class="tour-card" data-room="2" aria-label="Polyaspartic Pool Deck">
+                <p class="tour-card-step">03 / 04 &middot; Pool deck</p>
+                <p class="tour-card-name">Polyaspartic Pool Deck</p>
+                <ul class="tour-card-list">
+                    <li>10x more resistant than epoxy</li>
+                    <li>UV protection, impact resistant, doesn't mold</li>
+                    <li>Lifetime guarantee against cracks and defects</li>
+                </ul>
+                <a class="btn btn-primary btn-small" href="https://wa.me/13479986695?text=Hi%20Ale%20Floors!%20I'd%20like%20a%20free%20quote%20for%20a%20pool%20deck." target="_blank" rel="noopener">Get a Free Quote</a>
+            </aside>
+            <aside class="tour-card" data-room="3" aria-label="Epoxy Flake Garage Floor">
+                <p class="tour-card-step">04 / 04 &middot; Garage</p>
+                <p class="tour-card-name">Epoxy Flake Garage Floor</p>
+                <ul class="tour-card-list">
+                    <li>The most common solution for garages</li>
+                    <li>Non-slip, resists chemicals and heavy weights</li>
+                    <li>Seamless, glossy and easy to clean</li>
+                </ul>
+                <a class="btn btn-primary btn-small" href="https://wa.me/13479986695?text=Hi%20Ale%20Floors!%20I'd%20like%20a%20free%20quote%20for%20an%20epoxy%20garage%20floor." target="_blank" rel="noopener">Get a Free Quote</a>
+            </aside>
+
+            <!-- what the crew is doing right now (js/hero-tour.js) -->
+            <p class="tour-status" aria-hidden="true"></p>
+            <a class="tour-skip" href="#after-hero">Skip<span class="tour-skip-more">the tour</span></a>
+            <span class="tour-hint" aria-hidden="true">Scroll to tour the house</span>
         </div>
     </section>
 
@@ -521,7 +566,7 @@
     <script src="js/vendor/ScrollTrigger.min.js" defer></script>
     <script src="js/vendor/lenis.min.js" defer></script>
     <script src="js/home.js" defer></script>
-    <script src="js/hero-pour.js" defer></script>
+    <script src="js/hero-tour.js" defer></script>
     <script type="module" src="js/layers-3d.js"></script>
 </body>
 </html>
