@@ -66,6 +66,7 @@
             hamburger.setAttribute('aria-expanded', String(open));
             hamburger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
             document.body.style.overflow = open ? 'hidden' : '';
+            if (window.aleLenis) { if (open) window.aleLenis.stop(); else window.aleLenis.start(); }
             if (header) header.classList.toggle('menu-open', open);
             outside.forEach((el) => { el.inert = open; });
             if (open) {
@@ -129,7 +130,8 @@
 
         if (backToTop) {
             backToTop.addEventListener('click', () => {
-                window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+                if (window.aleLenis) window.aleLenis.scrollTo(0, { duration: 1.2 });
+                else window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
             });
         }
     }
@@ -435,6 +437,40 @@
 
         render(false);
     }
+
+    // ========================================
+    // SMOOTH SCROLL on every page (same feel as the home): the wheel glides to a stop instead of
+    // jumping. The home creates its own Lenis first (js/home.js, tied to GSAP); every other page gets
+    // one here, after all the deferred scripts ran. Off with reduced motion; touch scrolling stays native.
+    // ========================================
+    function initSmoothScroll() {
+        if (window.aleLenis || reduceMotion || !window.Lenis) return;
+        const lenis = new window.Lenis({ lerp: 0.08, wheelMultiplier: 1, smoothWheel: true });
+        window.aleLenis = lenis;
+        const raf = (time) => { lenis.raf(time); window.requestAnimationFrame(raf); };
+        window.requestAnimationFrame(raf);
+        // in-page links glide too (keeping the header offset), then focus moves to the target
+        document.addEventListener('click', (event) => {
+            const link = event.target.closest('a[href^="#"]');
+            if (!link || link.classList.contains('skip-link')) return;
+            const id = decodeURIComponent(link.getAttribute('href').slice(1));
+            const target = id && document.getElementById(id);
+            if (!target) return;
+            event.preventDefault();
+            const offset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+            lenis.scrollTo(target, {
+                offset: -offset,
+                onComplete: () => {
+                    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+                    target.focus({ preventScroll: true });
+                },
+            });
+            history.pushState(null, '', '#' + id);
+        });
+        // arriving with #something in the address: native jump already happened; Lenis just syncs
+        lenis.resize();
+    }
+    document.addEventListener('DOMContentLoaded', initSmoothScroll);
 
     initAnalytics();
     initNav();

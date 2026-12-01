@@ -3,129 +3,160 @@
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   Hero — a walk through a house while its floors are installed (js/hero-tour.js).
-   With the tour (html.has-tour) the section is tall and its stage sticks to the
-   screen; without it (no WebGL, no JS, reduced motion) it is one screen with the
-   finished living room.
+   Hero — a walk through a warm-lit, three-room showroom. The section is tall
+   (scroll length) and .hero-stage sticks to the screen; js/home.js sets the
+   active room, js/hero-3d.js moves the camera.
    -------------------------------------------------------------------------- */
 .hero {
     position: relative;
-    background: #8c8a85;
+    background: var(--night);
     color: var(--on-dark);
 }
 
-.has-tour .hero.tour {
-    height: 480vh;
+/* the walk-through needs scrolling room (only with JS; without it the hero is one screen).
+   More height = slower walk: the video's ~21 s (four rooms) are spread over ~5.5 screens of scrolling. */
+.js .hero {
+    height: 650vh;
 }
 
-.tour-stage {
-    position: relative;
+.hero-stage {
+    position: sticky;
+    top: 0;
     isolation: isolate;
-    min-height: 600px;
     height: 100vh;
     height: 100svh;
     overflow: hidden;
 }
 
-.has-tour .tour-stage {
-    position: sticky;
-    top: 0;
-}
-
-.tour-media {
+.hero-media {
     position: absolute;
     inset: 0;
     z-index: -1;
 }
 
-.tour-poster,
-.tour-still,
-.tour-poster img,
-.tour-still img,
-.tour-canvas {
+.hero-still,
+.hero-still img,
+.hero-canvas {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
 }
 
-.tour-poster img,
-.tour-still img {
+.hero-still img {
     object-fit: cover;
-    object-position: 50% 58%;   /* the same framing as the canvas (js/hero-tour.js, coverOf) */
+    object-position: 50% 0;
 }
 
-.tour-canvas {
-    display: block;
+.hero-still {
     opacity: 0;
     transition: opacity 400ms var(--ease-out);
 }
 
-/* the canvas shows once its first frame is drawn; the photo of the bare room is under it until then */
-.tour-ready .tour-canvas {
+.hero-still.is-active {
     opacity: 1;
 }
 
-/* the finished room (lazy: only downloaded when shown) replaces the bare one without the tour */
-.tour-still {
-    display: none;
+/* light version (no 3D): a simple parallax, the active still drifts up as you scroll its room
+   (js/home.js sets --pp 0..1); never with reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+    html:not(.has-3d) .hero-still img {
+        transform: translate3d(0, calc(var(--pp, 0) * -28px), 0) scale(1.06);
+        will-change: transform;
+    }
 }
 
-html:not(.js) .tour-still,
-.no-tour .tour-still {
-    display: block;
+.hero-canvas {
+    opacity: 0;
+    transition: opacity 900ms var(--ease-out);
 }
 
-html:not(.js) .tour-poster,
-.no-tour .tour-poster {
-    display: none;
+/* js/hero-3d.js adds html.has-3d after the first frame is drawn */
+.has-3d .hero-canvas {
+    opacity: 1;
 }
 
-/* readability veils: top (menu) and bottom always; the left one only while the intro text is there */
-.tour-media::before,
-.tour-media::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 1;   /* over the canvas */
-    pointer-events: none;
-}
-
-.tour-media::after {
-    background:
-        linear-gradient(to top, rgba(20, 16, 13, 0.7) 0%, rgba(20, 16, 13, 0.25) 26%, rgba(20, 16, 13, 0) 42%),
-        linear-gradient(to bottom, rgba(20, 16, 13, 0.55) 0%, rgba(20, 16, 13, 0) 20%);
-}
-
-.tour-media::before {
-    background: linear-gradient(to top, rgba(20, 16, 13, 0.9) 0%, rgba(20, 16, 13, 0.62) 36%, rgba(20, 16, 13, 0) 66%);
-    transition: opacity 500ms var(--ease-out);
-}
-
-.hero.tour:not([data-room="0"]) .tour-media::before {
+.has-3d .hero-still {
     opacity: 0;
 }
 
-/* intro: title, lead and buttons over the living room */
+/* photoreal video tour (js/hero-video.js adds html.has-video once the first frame is ready) */
+.hero-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 60%;
+    opacity: 0;
+    transition: opacity 900ms var(--ease-out);
+    pointer-events: none;
+}
+
+.has-video .hero-video {
+    opacity: 1;
+}
+
+.has-video .hero-still {
+    opacity: 0;
+}
+
+/* readability: a soft warm-dark veil where the text sits, light elsewhere */
+.hero-media::before,
+.hero-media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;   /* over the video */
+    pointer-events: none;
+}
+
+/* the strong veil is for the intro text (living room); in the other rooms the floor stays clear */
+.hero-media::before {
+    /* phones/tablets: the copy sits over the busiest part of the room, so the veil holds longer */
+    background: linear-gradient(to top, rgba(20, 16, 13, 0.94) 0%, rgba(20, 16, 13, 0.78) 38%, rgba(20, 16, 13, 0.4) 56%, rgba(20, 16, 13, 0) 72%);
+    transition: opacity 500ms var(--ease-out);
+}
+
+.hero[data-room]:not([data-room="0"]) .hero-media::before {
+    opacity: 0;
+}
+
+/* always: the menu and the room's card stay readable */
+.hero-media::after {
+    background:
+        linear-gradient(to bottom, rgba(20, 16, 13, 0.6) 0%, rgba(20, 16, 13, 0.18) 34%, rgba(20, 16, 13, 0) 50%),
+        linear-gradient(to top, rgba(20, 16, 13, 0.35) 0%, rgba(20, 16, 13, 0) 22%);
+}
+
+/* phones: the first card would cover the title; the intro already says it */
+@media (max-width: 1023px) {
+    .floor-card[data-room="0"] {
+        display: none;
+    }
+}
+
+/* panels: one per room, crossfading with a short blur (enter a bit slower than exit) */
+.room-panel {
+    transition: opacity 420ms var(--ease-out) 60ms, transform 420ms var(--ease-out) 60ms, filter 420ms var(--ease-out) 60ms, visibility 0s linear 0s;
+}
+
+.js .room-panel:not(.is-active) {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(6px);
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out), filter 200ms var(--ease-out), visibility 0s linear 200ms;
+}
+
 .hero-inner {
     position: absolute;
     inset: 0;
     display: flex;
     align-items: flex-end;
     padding-top: calc(var(--header-h) + 32px);
-    padding-bottom: clamp(104px, 15vh, 140px);
-}
-
-.tour-intro {
-    transition: opacity 400ms var(--ease-out), translate 400ms var(--ease-out), visibility 0s linear 0s;
-}
-
-.tour-intro.is-away {
-    opacity: 0;
-    translate: 0 -18px;
-    visibility: hidden;
-    pointer-events: none;
-    transition: opacity 300ms var(--ease-out), translate 300ms var(--ease-out), visibility 0s linear 300ms;
+    padding-bottom: clamp(88px, 14vh, 140px);
 }
 
 .hero-copy {
@@ -138,7 +169,7 @@ html:not(.js) .tour-poster,
     font-weight: 400;
     line-height: 0.98;
     letter-spacing: -0.025em;
-    text-shadow: 0 2px 30px rgba(20, 16, 13, 0.45);
+    text-shadow: 0 2px 30px rgba(20, 16, 13, 0.35);
 }
 
 .hero-title .sans {
@@ -162,8 +193,7 @@ html:not(.js) .tour-poster,
     margin-top: 24px;
     font-size: var(--fs-lead);
     line-height: 1.55;
-    color: #e2ddd5;
-    text-shadow: 0 1px 14px rgba(20, 16, 13, 0.5);
+    color: #d6d0c8;
 }
 
 .hero-actions {
@@ -179,147 +209,262 @@ html:not(.js) .tour-poster,
     }
 }
 
-/* room cards: a glass card per room, once its floor is done */
-.tour-card {
+/* captions for rooms 2 and 3: a glass card */
+.room-caption {
     position: absolute;
     left: var(--gutter);
     right: var(--gutter);
-    bottom: calc(84px + env(safe-area-inset-bottom));
-    max-width: 26rem;
-    padding: 20px 22px 22px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    bottom: clamp(88px, 14vh, 140px);
+    max-width: 30rem;
+    padding: 24px 26px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: var(--radius-lg);
-    background: rgba(28, 23, 19, 0.6);
+    background: rgba(28, 23, 19, 0.45);
     -webkit-backdrop-filter: blur(18px) saturate(1.2);
     backdrop-filter: blur(18px) saturate(1.2);
-    opacity: 0;
-    translate: 0 14px;
-    visibility: hidden;
-    pointer-events: none;
-    transition: opacity 260ms var(--ease-out), translate 260ms var(--ease-out), visibility 0s linear 260ms;
 }
 
-.tour-card.is-on {
-    opacity: 1;
-    translate: 0 0;
-    visibility: visible;
-    pointer-events: auto;
-    transition: opacity 420ms var(--ease-out), translate 420ms var(--ease-out), visibility 0s linear 0s;
-}
-
-.tour-card-step {
-    margin: 0 0 6px;
-    color: var(--sand);
-    font-size: var(--fs-xs);
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-}
-
-.tour-card-name {
-    margin: 0;
+.room-caption .room-name {
     font-family: var(--font-serif);
-    font-size: clamp(1.7rem, 1.4rem + 1.2vw, 2.3rem);
+    font-size: clamp(1.9rem, 1.5rem + 1.4vw, 2.6rem);
+    font-style: italic;
+    line-height: 1.05;
+    color: var(--on-dark);
+}
+
+.room-caption p:not(.room-name) {
+    margin: 12px 0 20px;
+    color: #d6d0c8;
+    font-size: var(--fs-small);
+    line-height: 1.55;
+}
+
+/* without JS the extra captions would stack on top of the hero text */
+html:not(.js) .room-caption {
+    display: none;
+}
+
+/* which floor is on screen */
+.room-nav {
+    position: absolute;
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: 24px;
+    display: flex;
+    gap: 8px;
+}
+
+.room-nav-item {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 6px 0;
+    border: 0;
+    background: none;
+    color: rgba(238, 239, 235, 0.55);
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: color var(--dur) ease;
+}
+
+.room-nav-bar {
+    position: relative;
+    display: block;
+    height: 2px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: rgba(238, 239, 235, 0.22);
+}
+
+.room-nav-bar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--sand);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 500ms var(--ease-out);
+}
+
+.room-nav-item.is-active {
+    color: var(--on-dark);
+}
+
+.room-nav-item.is-past .room-nav-bar::after {
+    transform: scaleX(1);
+}
+
+/* the active bar fills as you move through its room (js/home.js sets --fill, 0..1) */
+.room-nav-item.is-active .room-nav-bar::after {
+    transform: scaleX(var(--fill, 1));
+    transition: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .room-nav-item:hover {
+        color: var(--on-dark);
+    }
+}
+
+html:not(.js) .room-nav {
+    display: none;
+}
+
+/* floor card: the room's floor, its benefits and a quote button, during the "floor moment"
+   (phones: top, under the tour controls; desktop: right side) */
+.floor-card {
+    position: absolute;
+    top: calc(var(--header-h) + 64px);
+    left: var(--gutter);
+    right: var(--gutter);
+    max-width: 22rem;
+    margin-left: auto;
+    padding: 18px 20px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: var(--radius-lg);
+    background: rgba(28, 23, 19, 0.55);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    backdrop-filter: blur(16px) saturate(1.2);
+    color: var(--on-dark);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    filter: blur(4px);
+    /* exit: quick */
+    transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out), filter 180ms var(--ease-out), visibility 0s linear 180ms;
+}
+
+.floor-card.is-on {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    filter: none;
+    /* enter: a little slower */
+    transition: opacity 320ms var(--ease-out), transform 320ms var(--ease-out), filter 320ms var(--ease-out), visibility 0s;
+}
+
+.floor-card-name {
+    font-family: var(--font-serif);
+    font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
     font-style: italic;
     line-height: 1.05;
 }
 
-.tour-card-list {
-    display: grid;
-    gap: 6px;
-    margin: 14px 0 18px;
-    padding: 0;
-    list-style: none;
-    color: #e2ddd5;
+.floor-card-list {
+    margin: 10px 0 16px;
+    padding-left: 1.1em;
+    color: #d6d0c8;
     font-size: var(--fs-small);
-    line-height: 1.45;
+    line-height: 1.5;
 }
 
-.tour-card-list li {
-    position: relative;
-    padding-left: 18px;
+html:not(.has-3d):not(.has-video) .floor-card {
+    display: none;
 }
 
-.tour-card-list li::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0.6em;
-    width: 8px;
-    height: 2px;
-    background: var(--coral);
-}
-
-/* the living room's card would cover the intro on phones */
+/* phones and tablets: animated blur and big backdrop blurs cost dropped frames when the cards and
+   captions change (measured: 67-100 ms frames at those moments), so fade only and blur less */
 @media (max-width: 1023px) {
-    .tour-card[data-room="0"] {
-        display: none;
+    .js .room-panel,
+    .js .room-panel:not(.is-active),
+    .floor-card,
+    .floor-card.is-on {
+        filter: none;
+    }
+
+    .room-caption,
+    .floor-card {
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
+        background: rgba(28, 23, 19, 0.7);
     }
 }
 
-/* what the crew is doing right now */
-.tour-status {
+/* while a floor card is showing, the room caption (same corner) steps aside */
+.js .hero.is-floor-moment .room-caption.is-active {
+    opacity: 0;
+    filter: blur(4px);
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 180ms var(--ease-out), filter 180ms var(--ease-out), visibility 0s linear 180ms;
+}
+
+@media (min-width: 1024px) {
+    .floor-card {
+        top: auto;
+        left: auto;
+        right: max(var(--gutter), calc((100vw - var(--container-wide)) / 2));
+        bottom: 104px;
+    }
+}
+
+/* layer labels of the floor sample (only drawn with the 3D scene, pinned by js/hero-3d.js) */
+.layer-labels {
     position: absolute;
-    top: calc(var(--header-h) + 14px);
-    left: 50%;
+    inset: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    pointer-events: none;
+}
+
+.layer-labels li {
+    position: absolute;
+    top: 0;
+    left: 0;
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin: 0;
-    padding: 9px 16px 9px 12px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 999px;
-    background: rgba(28, 23, 19, 0.55);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
+    gap: 8px;
     color: var(--on-dark);
     font-size: var(--fs-xs);
-    font-weight: 600;
+    font-weight: 500;
     white-space: nowrap;
-    translate: -50% -6px;
+    text-shadow: 0 1px 8px rgba(20, 16, 13, 0.8);
     opacity: 0;
+    translate: -6px 0;
+    /* exit: quick */
+    transition: opacity 140ms var(--ease-out), translate 140ms var(--ease-out);
+}
+
+/* a short leader line pointing back at the layer */
+.layer-labels li::before {
+    content: "";
+    width: 14px;
+    height: 1px;
+    background: var(--sand);
+}
+
+.layer-labels li.is-on {
+    opacity: 1;
+    translate: 0 0;
+    /* enter: a little slower, eased out */
     transition: opacity 240ms var(--ease-out), translate 240ms var(--ease-out);
 }
 
-.tour-status::before {
-    content: "";
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--coral);
-    box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.6);
+html:not(.has-3d) .layer-labels {
+    display: none;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .tour-status::before {
-        animation: tour-pulse 1.4s var(--ease-out) infinite;
-    }
-}
-
-@keyframes tour-pulse {
-    0% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.6); }
-    100% { box-shadow: 0 0 0 10px rgba(255, 107, 107, 0); }
-}
-
-.tour-status.is-on {
-    opacity: 1;
-    translate: -50% 0;
-}
-
-/* skip + scroll hint */
-.tour-skip-more {
-    margin-left: 0.28em;
-}
-
-.tour-skip {
+/* tour controls: next-room arrow + "Skip the tour" (top right on phones, bottom right on desktop) */
+.tour-controls {
     position: absolute;
     top: calc(var(--header-h) + 12px);
     right: var(--gutter);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tour-next,
+.tour-skip {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     min-height: 40px;
-    padding: 0 16px;
-    border: 1px solid rgba(255, 255, 255, 0.24);
+    border: 1px solid rgba(255, 255, 255, 0.22);
     border-radius: 999px;
     background: rgba(28, 23, 19, 0.45);
     -webkit-backdrop-filter: blur(12px);
@@ -328,93 +473,119 @@ html:not(.js) .tour-poster,
     font-size: var(--fs-xs);
     font-weight: 500;
     text-decoration: none;
-    transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+    cursor: pointer;
+    transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+
+.tour-skip {
+    padding: 0 16px;
+}
+
+.tour-next {
+    width: 40px;
+    padding: 0;
+}
+
+.tour-next .icon {
+    width: 18px;
+    height: 18px;
+    transform: rotate(90deg);   /* chevron pointing down */
+}
+
+.tour-next:active,
+.tour-skip:active {
+    transform: scale(0.96);
 }
 
 @media (hover: hover) and (pointer: fine) {
+    .tour-next:hover,
     .tour-skip:hover {
         background: rgba(28, 23, 19, 0.7);
         border-color: rgba(255, 255, 255, 0.4);
     }
 }
 
-.tour-hint {
+/* the arrow nudges down once in a while, inviting the scroll (not with reduced motion) */
+@media (prefers-reduced-motion: no-preference) {
+    .tour-next .icon {
+        animation: tour-nudge 2.8s var(--ease-out) 2s infinite;
+    }
+}
+
+@keyframes tour-nudge {
+    0%, 70%, 100% { translate: 0 0; }
+    80% { translate: 0 3px; }
+}
+
+/* at the end of the tour the arrow has nothing left to show */
+.hero.is-last-room .tour-next {
+    opacity: 0;
+    pointer-events: none;
+}
+
+html:not(.js) .tour-controls {
+    display: none;
+}
+
+/* loading progress of the 3D rooms (the still image of the first room is already on screen) */
+.hero-loader {
     position: absolute;
     left: 50%;
-    bottom: 26px;
-    display: none;
-    color: rgba(238, 239, 235, 0.8);
-    font-size: var(--fs-xs);
-    letter-spacing: 0.04em;
+    bottom: 72px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
     translate: -50% 0;
+    color: rgba(238, 239, 235, 0.75);
+    font-size: var(--fs-xs);
     transition: opacity 300ms var(--ease-out);
 }
 
-.tour-hint::after {
-    content: "";
-    display: block;
-    width: 1px;
-    height: 26px;
-    margin: 8px auto 0;
-    background: linear-gradient(to bottom, rgba(238, 239, 235, 0.8), rgba(238, 239, 235, 0));
+.hero-loader-bar {
+    width: 140px;
+    height: 2px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: rgba(238, 239, 235, 0.2);
 }
 
-.hero.tour:not([data-room="0"]) .tour-hint {
+.hero-loader-fill {
+    display: block;
+    height: 100%;
+    background: var(--sand);
+    transform: scaleX(var(--load, 0));
+    transform-origin: left;
+    transition: transform 200ms var(--ease-out);
+}
+
+.hero-loader.is-done {
     opacity: 0;
 }
 
-html:not(.has-tour) .tour-card,
-html:not(.has-tour) .tour-status,
-html:not(.has-tour) .tour-skip,
-html:not(.has-tour) .tour-hint {
-    display: none;
-}
-
-/* phones: the fixed contact bar covers the bottom 68px */
-@media (max-width: 767px) {
-    .hero-inner {
-        padding-bottom: calc(96px + env(safe-area-inset-bottom));
+@media (min-width: 1024px) {
+    /* bottom left, on the content's left edge (the bottom-right corner belongs to the floating WhatsApp button) */
+    .tour-controls {
+        top: auto;
+        right: auto;
+        bottom: 24px;
+        left: max(var(--gutter), calc((100vw - var(--container-wide)) / 2));
     }
 
-    /* with the tour, the intro goes to the top so the floor (and the pour) stays in view;
-       the call / WhatsApp / quote bar is already at the bottom */
-    .has-tour .tour-intro {
-        align-items: flex-start;
-        padding-top: calc(var(--header-h) + 64px);
-    }
-
-    .has-tour .tour-media::before {
-        background: linear-gradient(to bottom, rgba(20, 16, 13, 0.88) 0%, rgba(20, 16, 13, 0.6) 40%, rgba(20, 16, 13, 0) 62%);
-    }
-
-    .has-tour .tour-intro .hero-actions {
-        display: none;
-    }
-
-    /* just "Skip": room for the status pill next to it */
-    .tour-skip-more {
-        display: none;
-    }
-
-    /* top left, next to "Skip the tour" (the bottom belongs to the intro and the cards) */
-    .tour-status {
-        left: var(--gutter);
-        max-width: calc(100% - 2 * var(--gutter) - 84px);   /* never under "Skip" */
-        padding: 8px 12px 8px 10px;
-        font-size: 0.75rem;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        translate: 0 -6px;
-    }
-
-    .tour-status.is-on {
-        translate: 0 0;
+    .hero-loader {
+        bottom: 96px;
     }
 }
 
 @media (min-width: 1024px) {
-    .tour-media::before {
-        background: linear-gradient(to right, rgba(20, 16, 13, 0.82) 0%, rgba(20, 16, 13, 0.5) 32%, rgba(20, 16, 13, 0) 58%);
+    .hero-media::before {
+        background: linear-gradient(to right, rgba(20, 16, 13, 0.82) 0%, rgba(20, 16, 13, 0.45) 30%, rgba(20, 16, 13, 0) 55%);
+    }
+
+    .hero-media::after {
+        background:
+            linear-gradient(to top, rgba(20, 16, 13, 0.6) 0%, rgba(20, 16, 13, 0) 30%),
+            linear-gradient(to bottom, rgba(20, 16, 13, 0.5) 0%, rgba(20, 16, 13, 0) 18%);
     }
 
     .hero-inner {
@@ -426,44 +597,22 @@ html:not(.has-tour) .tour-hint {
         max-width: min(36rem, 46vw);
     }
 
-    .tour-card {
+    .hero-still img {
+        object-position: 50% 50%;
+    }
+
+    .room-caption {
         left: auto;
         right: max(var(--gutter), calc((100vw - var(--container-wide)) / 2));
         bottom: 104px;
     }
 
-    .tour-skip {
-        top: auto;
-        right: auto;
-        bottom: 28px;
+    .room-nav {
         left: max(var(--gutter), calc((100vw - var(--container-wide)) / 2));
-    }
-
-    .has-tour .tour-hint {
-        display: block;
+        right: auto;
+        width: 420px;
     }
 }
-
-/* Lenis smooth scrolling. base.css sets scroll-behavior: smooth on html; with Lenis running the two
-   fight (a jolt at the start of every wheel turn), so it is switched off whenever html has .lenis.
-   (html.lenis, not .lenis-smooth: this Lenis version doesn't add lenis-smooth.) */
-html.lenis,
-html.lenis body {
-    height: auto;
-}
-
-html.lenis {
-    scroll-behavior: auto !important;
-}
-
-.lenis.lenis-stopped {
-    overflow: hidden;
-}
-
-[data-lenis-prevent] {
-    overscroll-behavior: contain;
-}
-
 
 /* --------------------------------------------------------------------------
    Numbers — glass cards on night, right under the hero
@@ -1572,4 +1721,167 @@ html.lenis {
     flex-wrap: wrap;
     gap: 10px;
     margin-top: 24px;
+}
+
+/* phones: the fixed contact bar covers the bottom 68px, so the hero content sits above it */
+@media (max-width: 767px) {
+    .room-nav {
+        bottom: calc(80px + env(safe-area-inset-bottom));
+    }
+
+    .hero-inner {
+        padding-bottom: calc(132px + env(safe-area-inset-bottom));
+    }
+
+    .room-caption {
+        bottom: calc(132px + env(safe-area-inset-bottom));
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Showroom extras: hotspots pinned to the floors (js/hero-3d.js positions them),
+   their cards, and the live flake color picker
+   -------------------------------------------------------------------------- */
+.hotspot {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 3;
+    display: none;
+    width: 44px;
+    height: 44px;
+    margin: -22px 0 0 -22px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+}
+
+.has-3d .hotspot.is-on {
+    display: block;
+}
+
+/* white dot + soft pulsing ring (the ring only animates opacity/transform) */
+.hotspot::before,
+.hotspot::after {
+    content: "";
+    position: absolute;
+    inset: 13px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+.hotspot::after {
+    inset: 4px;
+    background: transparent;
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
+    box-shadow: none;
+    animation: hotspot-pulse 2.2s var(--ease-out) infinite;
+}
+
+.hotspot[aria-expanded="true"]::after {
+    animation: none;
+    opacity: 1;
+}
+
+@keyframes hotspot-pulse {
+    0% { transform: scale(0.6); opacity: 0.9; }
+    100% { transform: scale(1.35); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hotspot::after { animation: none; }
+}
+
+.spot-card {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 4;
+    width: min(300px, calc(100vw - 32px));
+    padding: 18px 20px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: var(--radius-lg);
+    background: rgba(28, 23, 19, 0.6);
+    -webkit-backdrop-filter: blur(18px) saturate(1.2);
+    backdrop-filter: blur(18px) saturate(1.2);
+    color: #d6d0c8;
+    font-size: var(--fs-small);
+    line-height: 1.5;
+    transform-origin: 0 0;
+}
+
+.spot-card:not([hidden]) {
+    animation: spot-in 200ms var(--ease-out);
+}
+
+@keyframes spot-in {
+    from { opacity: 0; transform: var(--spot-pos) scale(0.96); }
+}
+
+.spot-card .spot-title {
+    margin-bottom: 6px;
+    font-family: var(--font-serif);
+    font-size: 1.35rem;
+    font-style: italic;
+    color: var(--on-dark);
+}
+
+.spot-card .btn {
+    margin-top: 14px;
+}
+
+.flake-picker {
+    display: none;
+    margin: -4px 0 18px;
+}
+
+.has-3d .flake-picker {
+    display: block;
+}
+
+.flake-picker-label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: var(--fs-xs);
+    color: #d6d0c8;
+}
+
+.flake-picker-label strong {
+    color: var(--on-dark);
+    font-weight: 600;
+}
+
+.flake-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.flake-chip {
+    width: 36px;
+    height: 36px;
+    padding: 3px;
+    border: 1.5px solid transparent;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+    transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur) ease;
+}
+
+.flake-chip img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.flake-chip[aria-pressed="true"] {
+    border-color: var(--on-dark);
+}
+
+.flake-chip:active {
+    transform: scale(0.92);
 }

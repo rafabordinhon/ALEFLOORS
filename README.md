@@ -8,22 +8,21 @@ HTML + CSS + JavaScript puro, hospedado no Netlify. Não precisa de build para p
 ```
 *.html                  páginas (index, service, about, contact, blog, blog-*, privacy, terms, thank-you, 404)
 css/base.css            sistema visual: cores, fontes, botões, menu, rodapé, animações, FAQ
-css/home.css            home (passeio do hero, números, serviços, camadas 3D, obras, cores, depoimentos, mapa)
+css/home.css            home (passeio em vídeo, números, serviços, camadas 3D, obras, cores, depoimentos, mapa)
 css/pages.css           páginas internas (cabeçalho escuro, títulos, CTA, páginas legais)
 css/<página>.css        estilos específicos de cada página interna
 js/script.js            menu, header, animações, contadores, antes/depois, Google Analytics
-js/home.js              home: rolagem suave (Lenis), quadro de cores e lightbox da galeria
-js/hero-tour.js         hero: passeio pela casa enquanto os pisos são aplicados (WebGL): sala (metálico derramado,
-                        sozinho ao abrir), cozinha (flocos), piscina (polyaspartic) e garagem (flocos), pela rolagem.
-                        Fotos em assets/images/tour/ (antes = concreto / depois, mesma câmera, + máscara do piso).
-                        Sem WebGL ou com movimento reduzido: a sala pronta, uma tela só
+js/home.js              home: legendas do passeio, quadro de cores e lightbox da galeria
+                        (a rolagem suave, Lenis, vale para todas as páginas: js/script.js)
+js/hero-video.js        hero: passeio em vídeo sala -> cozinha -> piscina -> garagem (assets/video/), controlado pela
+                        rolagem; legendas e cartões em js/home.js. Sem vídeo: fotos showroom-1..4 em assets/images/hero/
 js/layers-3d.js         seção "Built layer by layer": o piso de 4 camadas montado em 3D com a rolagem (Three.js,
                         só baixado perto da seção). Sem WebGL2 ou com movimento reduzido: lista simples dos passos
 js/vendor/              Three.js 0.170.0, GSAP + ScrollTrigger e Lenis (servidos pelo próprio site)
 js/blog.js              filtro + paginação do blog
 js/contact.js           formulário (Netlify Forms + WhatsApp)
 assets/icons.svg        todos os ícones do site
-assets/images/          imagens em WebP (+ cópias -600 para celular); tour/ = fotos do passeio do hero; hero/concrete.webp = textura da seção 3D
+assets/images/          imagens em WebP (+ cópias -600 para celular); hero/ = fotos de reserva do passeio e textura da seção 3D
 tools/build.py          sincroniza <head>, menu, rodapé e gera sitemap/robots/_headers/_redirects
 tools/optimize-images.py converte novas fotos para WebP no tamanho certo
 tools/serve.mjs         servidor local para testar (node tools/serve.mjs → http://127.0.0.1:8765/)

@@ -57,25 +57,33 @@
 
     <main id="main">
 
-    <!-- Hero: a walk through a house while its floors are installed (js/hero-tour.js, WebGL): the living room's
-         metallic epoxy is poured when the page opens; scrolling goes on to the kitchen (flakes), the pool deck
-         (polyaspartic) and the garage (flakes). Photos: assets/images/tour/ (bare concrete / finished, same camera).
-         Without WebGL, JS or with reduced motion: the finished living room, one screen tall. -->
-    <section class="hero tour" id="hero" data-room="0" aria-labelledby="hero-title" data-header-dark>
-        <div class="tour-stage">
-            <div class="tour-media" aria-hidden="true">
-                <picture class="tour-poster">
-                    <source media="(max-aspect-ratio: 9/10)" srcset="assets/images/tour/living-m-before.webp?v=20261130" width="780" height="1518">
-                    <img src="assets/images/tour/living-before.webp?v=20261130" alt="" width="1600" height="1000" fetchpriority="high" data-no-srcset>
-                </picture>
-                <picture class="tour-still">
-                    <source media="(max-aspect-ratio: 9/10)" srcset="assets/images/tour/living-m.webp?v=20261130" width="780" height="1518">
-                    <img src="assets/images/tour/living.webp?v=20261130" alt="" width="1600" height="1000" loading="lazy" decoding="async" data-no-srcset>
-                </picture>
-                <canvas class="tour-canvas"></canvas>
+    <!-- Hero: a walk living room -> kitchen -> pool deck -> garage (AI video scrubbed by the scroll, js/hero-video.js).
+         The section is tall and the stage sticks to the screen while the visitor scrolls; js/home.js turns the scroll
+         into progress (rooms, captions). Without the video, four still images of the rooms crossfade. -->
+    <section class="hero" id="showroom" aria-labelledby="hero-title" data-header-dark>
+        <div class="hero-stage">
+            <div class="hero-media" aria-hidden="true">
+            <picture class="hero-still is-active" data-room="0">
+                <source media="(max-width: 1023px)" srcset="assets/images/hero/showroom-1-mobile.webp?v=20261118" width="780" height="1688">
+                <img src="assets/images/hero/showroom-1.webp?v=20261118" alt="" width="1600" height="1000" fetchpriority="high" data-no-srcset>
+            </picture>
+            <picture class="hero-still" data-room="1">
+                <source media="(max-width: 1023px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-srcset="assets/images/hero/showroom-2-mobile.webp?v=20261118" width="780" height="1688">
+                <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="assets/images/hero/showroom-2.webp?v=20261118" alt="" width="1600" height="1000" loading="eager" data-no-srcset>
+            </picture>
+            <picture class="hero-still" data-room="2">
+                <source media="(max-width: 1023px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-srcset="assets/images/hero/showroom-3-mobile.webp?v=20261118" width="780" height="1688">
+                <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="assets/images/hero/showroom-3.webp?v=20261118" alt="" width="1600" height="1000" loading="eager" data-no-srcset>
+            </picture>
+            <picture class="hero-still" data-room="3">
+                <source media="(max-width: 1023px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-srcset="assets/images/hero/showroom-4-mobile.webp?v=20261201" width="780" height="1688">
+                <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="assets/images/hero/showroom-4.webp?v=20261201" alt="" width="1600" height="1000" loading="eager" data-no-srcset>
+            </picture>
+                <!-- photoreal walk-through (AI video), scrubbed by the scroll in js/hero-video.js -->
+                <video class="hero-video" muted playsinline preload="auto" disablepictureinpicture tabindex="-1" data-src="assets/video/tour.mp4" data-src-mobile="assets/video/tour-mobile.mp4"></video>
             </div>
 
-            <div class="hero-inner container-wide tour-intro">
+            <div class="hero-inner container-wide room-panel is-active" data-room="0">
                 <div class="hero-copy">
                     <h1 id="hero-title" class="hero-title" data-split data-split-delay="150"><span class="sans">Epoxy floors,</span> <em>built layer by layer.</em></h1>
                     <p class="hero-lead" data-reveal data-reveal-delay="550">Floor covering specialist for homes and businesses in Orlando, Tampa and Daytona Beach. Metallic, flake and 3D epoxy, pool decks, polished concrete and floor painting.</p>
@@ -86,52 +94,70 @@
                 </div>
             </div>
 
-            <!-- one card per room, shown once its floor is done -->
-            <aside class="tour-card" data-room="0" aria-label="Metallic Epoxy">
-                <p class="tour-card-step">01 / 04 &middot; Living room</p>
-                <p class="tour-card-name">Metallic Epoxy</p>
-                <ul class="tour-card-list">
+            <div class="room-caption room-panel" data-room="1">
+                <p class="room-name">Metallic Epoxy Kitchen</p>
+                <p>One seamless, glossy surface from the living room into the kitchen. Resistant to impacts, chemicals and daily wear, and easy to clean.</p>
+                <a class="btn btn-ghost btn-small" href="service.html#metallic">Metallic epoxy</a>
+            </div>
+
+            <div class="room-caption room-panel" data-room="2">
+                <p class="room-name">Polyaspartic Pool Deck</p>
+                <p>From the kitchen out to the pool: a non-slip flake finish made for sun, rain and bare feet. UV resistant, doesn't mold, with a lifetime guarantee against cracks.</p>
+                <a class="btn btn-ghost btn-small" href="service.html#pool">Pool decks</a>
+            </div>
+
+            <div class="room-caption room-panel" data-room="3">
+                <p class="room-name">Epoxy Flake Garage Floor</p>
+                <p>Flake epoxy is the most common solution for garages: non-slip, resistant to oil, chemicals and heavy weights, and easy to clean.</p>
+                <a class="btn btn-ghost btn-small" href="service.html#garage">Garage floors</a>
+            </div>
+
+            <!-- floor cards: shown by js/hero-video.js while the camera holds on each room -->
+            <aside class="floor-card" data-room="0" aria-label="Metallic Epoxy">
+                <p class="floor-card-name">Metallic Epoxy</p>
+                <ul class="floor-card-list">
                     <li>4-layer procedure, guaranteed quality and durability</li>
                     <li>Impact resistant</li>
                     <li>Ideal for living rooms, offices and other indoor spaces</li>
                 </ul>
                 <a class="btn btn-primary btn-small" href="https://wa.me/13479986695?text=Hi%20Ale%20Floors!%20I'd%20like%20a%20free%20quote%20for%20a%20metallic%20epoxy%20floor." target="_blank" rel="noopener">Get a Free Quote</a>
             </aside>
-            <aside class="tour-card" data-room="1" aria-label="Flake Epoxy Kitchen">
-                <p class="tour-card-step">02 / 04 &middot; Kitchen</p>
-                <p class="tour-card-name">Flake Epoxy Kitchen</p>
-                <ul class="tour-card-list">
+
+            <aside class="floor-card" data-room="1" aria-label="Metallic Epoxy Kitchen">
+                <p class="floor-card-name">Metallic Epoxy Kitchen</p>
+                <ul class="floor-card-list">
                     <li>Seamless: no grout lines to trap dirt</li>
                     <li>Resistant to impacts, chemicals and daily wear</li>
-                    <li>Non-slip and easy to clean</li>
+                    <li>Easy to clean, made for busy kitchens</li>
                 </ul>
-                <a class="btn btn-primary btn-small" href="https://wa.me/13479986695?text=Hi%20Ale%20Floors!%20I'd%20like%20a%20free%20quote%20for%20a%20flake%20epoxy%20kitchen%20floor." target="_blank" rel="noopener">Get a Free Quote</a>
+                <a class="btn btn-primary btn-small" href="https://wa.me/13479986695?text=Hi%20Ale%20Floors!%20I'd%20like%20a%20free%20quote%20for%20a%20metallic%20epoxy%20kitchen%20floor." target="_blank" rel="noopener">Get a Free Quote</a>
             </aside>
-            <aside class="tour-card" data-room="2" aria-label="Polyaspartic Pool Deck">
-                <p class="tour-card-step">03 / 04 &middot; Pool deck</p>
-                <p class="tour-card-name">Polyaspartic Pool Deck</p>
-                <ul class="tour-card-list">
+
+            <aside class="floor-card" data-room="2" aria-label="Polyaspartic Pool Deck">
+                <p class="floor-card-name">Polyaspartic Pool Deck</p>
+                <ul class="floor-card-list">
                     <li>10x more resistant than epoxy</li>
                     <li>UV protection, impact resistant, doesn't mold</li>
                     <li>Lifetime guarantee against cracks and defects</li>
                 </ul>
                 <a class="btn btn-primary btn-small" href="https://wa.me/13479986695?text=Hi%20Ale%20Floors!%20I'd%20like%20a%20free%20quote%20for%20a%20pool%20deck." target="_blank" rel="noopener">Get a Free Quote</a>
             </aside>
-            <aside class="tour-card" data-room="3" aria-label="Epoxy Flake Garage Floor">
-                <p class="tour-card-step">04 / 04 &middot; Garage</p>
-                <p class="tour-card-name">Epoxy Flake Garage Floor</p>
-                <ul class="tour-card-list">
+
+            <aside class="floor-card" data-room="3" aria-label="Epoxy Flake Garage Floor">
+                <p class="floor-card-name">Epoxy Flake Garage Floor</p>
+                <ul class="floor-card-list">
                     <li>The most common solution for garages</li>
-                    <li>Non-slip, resists chemicals and heavy weights</li>
+                    <li>Non-slip, resists oil, chemicals and heavy weights</li>
                     <li>Seamless, glossy and easy to clean</li>
                 </ul>
                 <a class="btn btn-primary btn-small" href="https://wa.me/13479986695?text=Hi%20Ale%20Floors!%20I'd%20like%20a%20free%20quote%20for%20an%20epoxy%20garage%20floor." target="_blank" rel="noopener">Get a Free Quote</a>
             </aside>
 
-            <!-- what the crew is doing right now (js/hero-tour.js) -->
-            <p class="tour-status" aria-hidden="true"></p>
-            <a class="tour-skip" href="#after-hero">Skip<span class="tour-skip-more">the tour</span></a>
-            <span class="tour-hint" aria-hidden="true">Scroll to tour the house</span>
+            <!-- tour controls: the arrow goes to the next room, "Skip the tour" jumps to the content below -->
+            <div class="tour-controls">
+                <button type="button" class="tour-next" aria-label="Next room"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-right"></use></svg></button>
+                <a class="tour-skip" href="#after-hero">Skip the tour</a>
+            </div>
         </div>
     </section>
 
@@ -561,12 +587,12 @@
         <a href="contact.html" class="mobile-actions-quote"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#calendar-check"></use></svg><span>Free Quote</span></a>
     </nav>
 
+    <script src="js/vendor/lenis.min.js" defer></script>
     <script src="js/script.js" defer></script>
     <script src="js/vendor/gsap.min.js" defer></script>
     <script src="js/vendor/ScrollTrigger.min.js" defer></script>
-    <script src="js/vendor/lenis.min.js" defer></script>
     <script src="js/home.js" defer></script>
-    <script src="js/hero-tour.js" defer></script>
+    <script src="js/hero-video.js?v=20261201" defer></script>
     <script type="module" src="js/layers-3d.js"></script>
 </body>
 </html>
