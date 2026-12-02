@@ -57,7 +57,10 @@
         const hash = (filter === 'all' ? '' : slug(filter)) + (page > 1 ? '/' + page : '');
         if (hash || window.location.hash) history.replaceState(null, '', hash ? '#' + hash : window.location.pathname);
 
-        if (scroll) list.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        if (scroll) {
+            if (window.aleLenis) window.aleLenis.scrollTo(list, { offset: -(parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) });
+            else list.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        }
     }
 
     function slug(text) {

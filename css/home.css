@@ -14,9 +14,9 @@
 }
 
 /* the walk-through needs scrolling room (only with JS; without it the hero is one screen).
-   More height = slower walk: the video's 15 s are spread over 4 screens of scrolling. */
+   More height = slower walk: the video's ~21 s (four rooms) are spread over ~5.5 screens of scrolling. */
 .js .hero {
-    height: 500vh;
+    height: 650vh;
 }
 
 .hero-stage {
@@ -102,15 +102,38 @@
 }
 
 /* readability: a soft warm-dark veil where the text sits, light elsewhere */
+.hero-media::before,
 .hero-media::after {
     content: "";
     position: absolute;
     inset: 0;
+    z-index: 1;   /* over the video */
     pointer-events: none;
+}
+
+/* the strong veil is for the intro text (living room); in the other rooms the floor stays clear */
+.hero-media::before {
     /* phones/tablets: the copy sits over the busiest part of the room, so the veil holds longer */
+    background: linear-gradient(to top, rgba(20, 16, 13, 0.94) 0%, rgba(20, 16, 13, 0.78) 38%, rgba(20, 16, 13, 0.4) 56%, rgba(20, 16, 13, 0) 72%);
+    transition: opacity 500ms var(--ease-out);
+}
+
+.hero[data-room]:not([data-room="0"]) .hero-media::before {
+    opacity: 0;
+}
+
+/* always: the menu and the room's card stay readable */
+.hero-media::after {
     background:
-        linear-gradient(to top, rgba(20, 16, 13, 0.94) 0%, rgba(20, 16, 13, 0.78) 38%, rgba(20, 16, 13, 0.4) 56%, rgba(20, 16, 13, 0) 72%),
-        linear-gradient(to bottom, rgba(20, 16, 13, 0.55) 0%, rgba(20, 16, 13, 0) 18%);
+        linear-gradient(to bottom, rgba(20, 16, 13, 0.6) 0%, rgba(20, 16, 13, 0.18) 34%, rgba(20, 16, 13, 0) 50%),
+        linear-gradient(to top, rgba(20, 16, 13, 0.35) 0%, rgba(20, 16, 13, 0) 22%);
+}
+
+/* phones: the first card would cover the title; the intro already says it */
+@media (max-width: 1023px) {
+    .floor-card[data-room="0"] {
+        display: none;
+    }
 }
 
 /* panels: one per room, crossfading with a short blur (enter a bit slower than exit) */
@@ -554,30 +577,13 @@ html:not(.js) .tour-controls {
     }
 }
 
-/* Lenis smooth scrolling. base.css sets scroll-behavior: smooth on html; with Lenis running the two
-   fight (a jolt at the start of every wheel turn), so it is switched off whenever html has .lenis.
-   (html.lenis, not .lenis-smooth: this Lenis version doesn't add lenis-smooth.) */
-html.lenis,
-html.lenis body {
-    height: auto;
-}
-
-html.lenis {
-    scroll-behavior: auto !important;
-}
-
-.lenis.lenis-stopped {
-    overflow: hidden;
-}
-
-[data-lenis-prevent] {
-    overscroll-behavior: contain;
-}
-
 @media (min-width: 1024px) {
+    .hero-media::before {
+        background: linear-gradient(to right, rgba(20, 16, 13, 0.82) 0%, rgba(20, 16, 13, 0.45) 30%, rgba(20, 16, 13, 0) 55%);
+    }
+
     .hero-media::after {
         background:
-            linear-gradient(to right, rgba(20, 16, 13, 0.82) 0%, rgba(20, 16, 13, 0.45) 30%, rgba(20, 16, 13, 0) 55%),
             linear-gradient(to top, rgba(20, 16, 13, 0.6) 0%, rgba(20, 16, 13, 0) 30%),
             linear-gradient(to bottom, rgba(20, 16, 13, 0.5) 0%, rgba(20, 16, 13, 0) 18%);
     }
@@ -838,7 +844,9 @@ html.lenis {
 }
 
 /* --------------------------------------------------------------------------
-   Process — four real steps, so numbers are meaningful here
+   Process — "Built layer by layer". Plain list of four steps by default; with
+   js/layers-3d.js (.is-layered) the section is tall, its stage sticks to the
+   screen and a 3D slice of the floor is built as the visitor scrolls.
    -------------------------------------------------------------------------- */
 .process {
     background: var(--paper);
@@ -886,6 +894,203 @@ html.lenis {
 .step p {
     margin-top: 8px;
     color: var(--slate);
+}
+
+.process-visual {
+    display: none;
+}
+
+/* ---- layered (3D) version ---- */
+.process.is-layered {
+    padding-block: 0;
+}
+
+/* scroll length: the floor is built over ~2 screens of scrolling */
+.process.is-layered .process-track {
+    height: 320vh;
+}
+
+.process.is-layered .process-stage {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+}
+
+.process.is-layered .process-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+    gap: clamp(24px, 4vw, 64px);
+    width: 100%;
+    padding-top: var(--header-h);
+}
+
+.process.is-layered .section-head {
+    margin: 0;
+    text-align: left;
+}
+
+.process.is-layered .steps {
+    grid-template-columns: 1fr;
+    gap: 0;
+    margin-top: clamp(24px, 4vh, 40px);
+}
+
+.process.is-layered .step {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    column-gap: 12px;
+    padding: 16px 0;
+}
+
+.process.is-layered .step-number {
+    grid-row: span 2;
+    margin: 0;
+    font-size: 2rem;
+}
+
+.process.is-layered .step p {
+    margin-top: 4px;
+    font-size: var(--fs-small);
+}
+
+/* the step being built is clear, the others step back */
+.js .process.is-layered .step.is-visible {
+    opacity: 0.38;
+    transition: opacity 260ms var(--ease-out), transform var(--dur-slow) var(--ease-out), filter var(--dur-slow) var(--ease-out);
+}
+
+.js .process.is-layered .step.is-visible.is-done {
+    opacity: 0.6;
+}
+
+.js .process.is-layered .step.is-visible.is-active {
+    opacity: 1;
+}
+
+.process.is-layered .step.is-active {
+    border-top-color: var(--red);
+}
+
+.process.is-layered .process-visual {
+    position: relative;
+    display: block;
+    height: min(74vh, 720px);
+    height: min(74svh, 720px);
+}
+
+.layers-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 500ms var(--ease-out);
+}
+
+.process.is-ready .layers-canvas {
+    opacity: 1;
+}
+
+.layer-tags {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    pointer-events: none;
+}
+
+.layer-tags li {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--graphite);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 220ms var(--ease-out);
+}
+
+/* a short leader line pointing back at the layer */
+.layer-tags li::before {
+    content: "";
+    width: 22px;
+    height: 1px;
+    background: var(--red);
+}
+
+.layer-tags li.is-on {
+    opacity: 1;
+}
+
+.layer-tags .layer-tag-final {
+    padding: 6px 12px 6px 10px;
+    border-radius: 999px;
+    background: var(--night);
+    color: var(--on-dark);
+}
+
+.layer-tags .layer-tag-final::before {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+/* tablets and phones: the 3D slice on top, the current step under it */
+@media (max-width: 1023px) {
+    .process.is-layered .process-layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto;
+        gap: 8px;
+        align-content: center;
+    }
+
+    .process.is-layered .process-visual {
+        order: -1;
+        height: 46vh;
+        height: 46svh;
+    }
+
+    .process.is-layered .section-head p {
+        display: none;
+    }
+
+    .process.is-layered .section-head .title {
+        font-size: clamp(1.6rem, 1.2rem + 2vw, 2.4rem);
+    }
+
+    .process.is-layered .steps {
+        margin-top: 12px;
+    }
+
+    /* only the step being built */
+    .process.is-layered .step:not(.is-active) {
+        display: none;
+    }
+
+    .process.is-layered .step {
+        min-height: 110px;
+    }
+}
+
+/* phones: leave room for the fixed contact bar */
+@media (max-width: 767px) {
+    .process.is-layered .process-layout {
+        padding-bottom: calc(68px + env(safe-area-inset-bottom));
+    }
+
+    .process.is-layered .process-visual {
+        height: 42vh;
+        height: 42svh;
+    }
 }
 
 /* --------------------------------------------------------------------------

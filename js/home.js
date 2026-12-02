@@ -85,6 +85,7 @@
                 opener = item;
                 show(i);
                 dialog.showModal();
+                if (window.aleLenis) window.aleLenis.stop();
             });
         });
 
@@ -100,6 +101,7 @@
             if (event.target === dialog || event.target.classList.contains('lightbox-figure')) dialog.close();
         });
         dialog.addEventListener('close', () => {
+            if (window.aleLenis) window.aleLenis.start();
             if (opener) opener.focus();
         });
 
@@ -116,7 +118,7 @@
 
     // ========================================
     // SMOOTH SCROLL: Lenis eases the page scroll; GSAP's ticker is the one animation loop
-    // (Lenis and the 3D scene in js/hero-3d.js both run on it). Off with reduced motion.
+    // (Lenis and ScrollTrigger stay in step). Off with reduced motion. Other pages: js/script.js.
     // ========================================
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const easeOutQuint = (t) => 1 - Math.pow(1 - t, 5);
@@ -175,9 +177,12 @@
         const panels = $$('.room-panel', hero);
         const stills = $$('.hero-still', hero);
         const navItems = $$('.room-nav-item', hero);
-        const ROOM_AT = [0, 0.24, 0.68];          // progress where each room starts
-        const SCROLL_TO = [0, 0.5, 0.97];         // where the room-nav buttons take you
-        const STOPS = [0.05, 0.5, 0.96];          // where the "next room" arrow takes you (camera holds)
+        // progress where each room's caption takes over. The video (js/hero-video.js, the default)
+        // walks 0.10-0.42 to the kitchen and 0.58-0.90 to the pool: captions switch halfway there.
+        // The old 3D tour (?3d, js/hero-3d.js) has its own camera stops.
+        const ROOM_AT = [0, 0.2, 0.53, 0.83];
+        // where the "next room" arrow takes you: the middle of each room's hold (js/hero-video.js)
+        const STOPS = [0.35, 0.66, 0.97];
         let room = -1;
         let ticking = false;
 
@@ -199,6 +204,7 @@
         const setRoom = (next) => {
             if (next === room) return;
             room = next;
+            hero.dataset.room = String(room);
             if (typeof closeCards === 'function') closeCards();
             panels.forEach((panel) => {
                 const active = Number(panel.dataset.room) === room;
@@ -243,14 +249,17 @@
         const update = () => {
             ticking = false;
             const p = progress();
-            setRoom(p >= ROOM_AT[2] ? 2 : p >= ROOM_AT[1] ? 1 : 0);
+            let next = 0;
+            ROOM_AT.forEach((at, i) => { if (p >= at) next = i; });
+            setRoom(next);
             // the active room's bar fills from its start to the next room's start
-            const end = room < 2 ? ROOM_AT[room + 1] : 1;
+            const end = room < ROOM_AT.length - 1 ? ROOM_AT[room + 1] : 1;
             const fill = Math.min(1, Math.max(0, (p - ROOM_AT[room]) / (end - ROOM_AT[room])));
             if (navItems[room]) navItems[room].style.setProperty('--fill', fill.toFixed(3));
-            hero.classList.toggle('is-last-room', p >= 0.9);
-            if (p > 0.12) loadStill(1);       // a little ahead, so the image is ready
-            if (p > 0.55) loadStill(2);
+            hero.classList.toggle('is-last-room', p >= 0.93);
+            if (p > 0.08) loadStill(1);       // a little ahead, so the image is ready
+            if (p > 0.4) loadStill(2);
+            if (p > 0.68) loadStill(3);
             // light version (no 3D): the room's still image drifts a little with the scroll (css/home.css)
             if (!reduceMotion) hero.style.setProperty('--pp', fill.toFixed(3));
         };
@@ -267,13 +276,11 @@
 
         // no snap: the page stops exactly where the visitor stops (the rooms stay visible while scrolling)
 
-        navItems.forEach((item, i) => {
-            item.addEventListener('click', () => scrollToY(topFor(SCROLL_TO[i])));
-        });
 
         // arrow: next room; after the last room it leaves the tour
         const next = $('.tour-next', hero);
-        const after = $('#after-tour');
+        const after = $('#after-hero');
+        if (after && !after.hasAttribute('tabindex')) after.setAttribute('tabindex', '-1');
         const leaveTour = () => scrollToY(heroTop() + hero.offsetHeight, () => after && after.focus({ preventScroll: true }));
         if (next) next.addEventListener('click', () => {
             const p = progress();

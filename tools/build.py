@@ -58,7 +58,7 @@ AREAS = ["Orlando, FL", "Tampa, FL", "Daytona Beach, FL"]
 PAGES = {
     # home: GSAP + ScrollTrigger + Lenis (smooth scroll, served locally because of the CSP) before home.js
     "index.html": {"nav": "index.html", "schema": "business", "css": ["home"],
-                   "js": ["vendor/gsap.min", "vendor/ScrollTrigger.min", "vendor/lenis.min", "home", "hero-video?v=20261118c"], "modules": ["hero-3d"]},
+                   "js": ["vendor/gsap.min", "vendor/ScrollTrigger.min", "home", "hero-video?v=20261201"], "modules": ["layers-3d"]},
     "service.html": {"nav": "service.html", "css": ["services"]},
     "about.html": {"nav": "about.html", "css": ["about"], "schema": "business"},
     "contact.html": {"nav": "contact.html", "css": ["contact"], "js": ["contact"], "schema": "business"},
@@ -263,8 +263,9 @@ def build_footer(cfg: dict) -> str:
             # PLACEHOLDER: set SOCIAL["instagram"] at the top of this file to show the real link
             social.append(f'<span class="footer-social-placeholder" title="Instagram link coming soon">{icon(key)}<span>Instagram (coming soon)</span></span>')
     social_block = "\n                        ".join(social)
-    scripts = ["script"] + cfg.get("js", [])
-    # an entry may carry a cache-busting version: "hero-video?v=..." -> js/hero-video.js?v=...
+    # Lenis (smooth scrolling) on every page, before js/script.js which starts it
+    scripts = ["vendor/lenis.min", "script"] + [js for js in cfg.get("js", []) if js != "vendor/lenis.min"]
+    # an entry may carry a cache-busting version: "home?v=..." -> js/home.js?v=...
     script_tags = "\n".join(
         f'    <script src="js/{js.partition("?")[0]}.js{"?" + js.partition("?")[2] if "?" in js else ""}" defer></script>'
         for js in scripts)
@@ -531,6 +532,7 @@ def write_support_files(pages: list) -> None:
         lines.append(f"{old}.html  {new}  301")
     # project files that should not be public when the whole folder is deployed
     lines.append("/tools/*  /404.html  404!")
+    lines.append("/docs/*  /404.html  404!")
     lines.append("/README.md  /404.html  404!")
     (ROOT / "_redirects").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
