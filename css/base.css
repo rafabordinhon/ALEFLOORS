@@ -430,6 +430,16 @@ p {
     opacity: 1;
 }
 
+/* over the home's video: a plain dark bar, no frosted glass (blurring a moving video costs every frame) */
+.in-hero .site-header::before {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+.in-hero .site-header.over-dark::before {
+    background: rgba(23, 19, 15, 0.9);
+}
+
 /* over a dark band (the hero): the bar is dark glass instead of light */
 .site-header.over-dark {
     color: var(--on-dark);
@@ -634,22 +644,19 @@ p {
 }
 
 /* --------------------------------------------------------------------------
-   Reveal on scroll: fade + slight blur (only when JS is running)
+   Reveal on scroll: fade + slight rise (only when JS is running; no blur: it costs frames while scrolling)
    -------------------------------------------------------------------------- */
 .js [data-reveal] {
     opacity: 0;
     transform: translateY(18px);
-    filter: blur(6px);
     transition:
         opacity var(--dur-slow) var(--ease-out),
-        transform var(--dur-slow) var(--ease-out),
-        filter var(--dur-slow) var(--ease-out);
+        transform var(--dur-slow) var(--ease-out);
 }
 
 .js [data-reveal].is-visible {
     opacity: 1;
     transform: none;
-    filter: none;
 }
 
 /* word-by-word titles (js/script.js splits [data-split] into .word spans) */
@@ -657,11 +664,9 @@ p {
     display: inline-block;
     opacity: 0;
     transform: translateY(0.35em);
-    filter: blur(8px);
     transition:
         opacity var(--dur-slow) var(--ease-out),
-        transform var(--dur-slow) var(--ease-out),
-        filter var(--dur-slow) var(--ease-out);
+        transform var(--dur-slow) var(--ease-out);
 }
 
 .is-split.is-visible .word {
@@ -930,11 +935,9 @@ p {
     width: 44px;
     height: 44px;
     border: 1px solid var(--line-light);
-    background: rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.94);
     color: var(--graphite);
     cursor: pointer;
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
     opacity: 0;
     transform: translateY(8px);
     pointer-events: none;
@@ -979,10 +982,8 @@ p {
         grid-template-columns: 1fr 1fr 1.3fr;
         gap: 8px;
         padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
-        background: rgba(23, 19, 15, 0.92);
+        background: rgb(23, 19, 15);
         border-top: 1px solid var(--line-dark);
-        -webkit-backdrop-filter: blur(14px);
-        backdrop-filter: blur(14px);
     }
 
     .mobile-actions a {
