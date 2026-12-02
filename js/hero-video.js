@@ -20,6 +20,19 @@
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { video.remove(); return; }
     if (navigator.connection && navigator.connection.saveData) { video.remove(); return; }
 
+    // a reload starts at the top of the page (not halfway through the walk)
+    if ('scrollRestoration' in history && !window.location.hash) {
+        history.scrollRestoration = 'manual';
+        // ScrollTrigger keeps its own scroll memory and would put "auto" back: tell it too
+        if (window.ScrollTrigger && window.ScrollTrigger.clearScrollMemory) window.ScrollTrigger.clearScrollMemory('manual');
+        const toTop = () => {
+            if (window.aleLenis) window.aleLenis.scrollTo(0, { immediate: true, force: true });
+            window.scrollTo(0, 0);
+        };
+        toTop();
+        window.addEventListener('load', toTop, { once: true });
+    }
+
     const V = '?v=20261201';
     const small = window.matchMedia('(max-width: 1023px)').matches;
     const url = (small ? video.dataset.srcMobile : video.dataset.src) + V;
@@ -44,11 +57,14 @@
         .then((src) => {
             video.src = src;
             video.load();
-            prime();
+            if (touch) prime();
         });
 
-    // "Unlock" the video for scrubbing: a muted inline play() is allowed without a tap; it is paused
-    // right away. In iOS Low Power Mode play() is refused, so it is tried again on the first touch.
+    // Phones/tablets only: "unlock" the video for scrubbing (iOS draws nothing until it has played once).
+    // A muted inline play() is allowed without a tap and is paused at its first frame, while the video is
+    // still hidden. In iOS Low Power Mode play() is refused, so it is tried again on the first touch.
+    // On a computer the video is never played: it only moves with the scroll.
+    const touch = window.matchMedia('(pointer: coarse)').matches;
     let primed = false;
     function prime() {
         if (primed) return;
@@ -92,19 +108,16 @@
     let shown = 0;          // smoothed time, seconds
     let running = false;
     let raf = 0;
-    let last = 0;
     let onScreen = true;
 
-    const frame = (now) => {
+    const frame = () => {
         raf = 0;
         if (!running) return;
-        const dt = Math.min(0.1, last ? (now - last) / 1000 : 1 / 60);
-        last = now;
         const p = progress();
         const target = timeAt(p);
-        // follows the scroll gently, at the same speed on 60 Hz and 120 Hz screens (higher = snappier)
-        shown += (target - shown) * (1 - Math.exp(-5 * dt));
-        if (Math.abs(target - shown) < 0.004) shown = target;
+        // the video is exactly where the scroll is: it moves only while the page moves
+        // (the page scroll itself is already smoothed by Lenis)
+        shown = target;
         if (!video.seeking && Math.abs(video.currentTime - shown) > 0.02) video.currentTime = shown;
 
         let card = -1;
@@ -117,7 +130,6 @@
     const play = () => {
         if (ready && onScreen && !document.hidden && !running) {
             running = true;
-            last = 0;
             raf = window.requestAnimationFrame(frame);
         }
     };
@@ -137,8 +149,8 @@
     }
     video.addEventListener('loadeddata', onReady);
     video.addEventListener('canplay', onReady);
-    // never let it run on its own (a primed play() can start it for a moment)
-    video.addEventListener('playing', () => { if (ready || primed) video.pause(); });
+    // never let it run on its own
+    video.addEventListener('playing', () => video.pause());
     video.addEventListener('error', () => {
         stop();
         document.documentElement.classList.remove('has-video');
