@@ -14,7 +14,7 @@ css/<página>.css        estilos específicos de cada página interna
 js/script.js            menu, header, animações, contadores, antes/depois, Google Analytics
 js/home.js              home: legendas do passeio, quadro de cores e lightbox da galeria
                         (a rolagem suave, Lenis, vale para todas as páginas: js/script.js)
-js/hero-video.js        hero: passeio em vídeo sala -> cozinha -> piscina -> garagem (assets/video/), controlado pela
+js/hero-video.js        hero: passeio sala -> cozinha -> piscina -> garagem (quadros do vídeo em assets/tour/, num canvas), pela
                         rolagem; legendas e cartões em js/home.js. Sem vídeo: fotos showroom-1..4 em assets/images/hero/
 js/layers-3d.js         seção "Built layer by layer": o piso de 4 camadas montado em 3D com a rolagem (Three.js,
                         só baixado perto da seção). Sem WebGL2 ou com movimento reduzido: lista simples dos passos
