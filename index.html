@@ -57,7 +57,7 @@
 
     <main id="main">
 
-    <!-- Hero: a walk living room -> kitchen -> pool deck -> garage (AI video scrubbed by the scroll, js/hero-video.js).
+    <!-- Hero: a walk living room -> kitchen -> pool deck -> garage (AI video frames drawn with the scroll, js/hero-video.js).
          The section is tall and the stage sticks to the screen while the visitor scrolls; js/home.js turns the scroll
          into progress (rooms, captions). Without the video, four still images of the rooms crossfade. -->
     <section class="hero" id="showroom" aria-labelledby="hero-title" data-header-dark>
@@ -79,8 +79,8 @@
                 <source media="(max-width: 1023px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-srcset="assets/images/hero/showroom-4-mobile.webp?v=20261201" width="780" height="1688">
                 <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="assets/images/hero/showroom-4.webp?v=20261201" alt="" width="1600" height="1000" loading="eager" data-no-srcset>
             </picture>
-                <!-- photoreal walk-through (AI video), scrubbed by the scroll in js/hero-video.js -->
-                <video class="hero-video" muted playsinline preload="auto" disablepictureinpicture tabindex="-1" data-src="assets/video/tour.mp4" data-src-mobile="assets/video/tour-mobile.mp4"></video>
+                <!-- photoreal walk-through: frames of the AI video drawn on a canvas, following the scroll (js/hero-video.js) -->
+                <canvas class="hero-seq"></canvas>
             </div>
 
             <div class="hero-inner container-wide room-panel is-active" data-room="0">
@@ -573,7 +573,7 @@
     <script src="js/vendor/gsap.min.js" defer></script>
     <script src="js/vendor/ScrollTrigger.min.js" defer></script>
     <script src="js/home.js" defer></script>
-    <script src="js/hero-video.js?v=20261202" defer></script>
+    <script src="js/hero-video.js?v=20261202b" defer></script>
     <script type="module" src="js/layers-3d.js"></script>
 </body>
 </html>
