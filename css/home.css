@@ -136,18 +136,24 @@
     }
 }
 
+/* the ghost button sits on the video: plain tint instead of frosted glass */
+.hero .btn-ghost {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgba(23, 19, 15, 0.45);
+}
+
 /* panels: one per room, crossfading with a short blur (enter a bit slower than exit) */
 .room-panel {
-    transition: opacity 420ms var(--ease-out) 60ms, transform 420ms var(--ease-out) 60ms, filter 420ms var(--ease-out) 60ms, visibility 0s linear 0s;
+    transition: opacity 420ms var(--ease-out) 60ms, transform 420ms var(--ease-out) 60ms, visibility 0s linear 0s;
 }
 
 .js .room-panel:not(.is-active) {
     opacity: 0;
     transform: translateY(14px);
-    filter: blur(6px);
     visibility: hidden;
     pointer-events: none;
-    transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out), filter 200ms var(--ease-out), visibility 0s linear 200ms;
+    transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out), visibility 0s linear 200ms;
 }
 
 .hero-inner {
@@ -325,9 +331,7 @@ html:not(.js) .room-nav {
     padding: 18px 20px;
     border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: var(--radius-lg);
-    background: rgba(28, 23, 19, 0.55);
-    -webkit-backdrop-filter: blur(16px) saturate(1.2);
-    backdrop-filter: blur(16px) saturate(1.2);
+    background: rgba(23, 19, 15, 0.84);   /* solid: no frosted glass over the moving video */
     color: var(--on-dark);
     opacity: 0;
     visibility: hidden;
@@ -375,12 +379,6 @@ html:not(.has-3d):not(.has-video) .floor-card {
         filter: none;
     }
 
-    .room-caption,
-    .floor-card {
-        -webkit-backdrop-filter: blur(8px);
-        backdrop-filter: blur(8px);
-        background: rgba(28, 23, 19, 0.7);
-    }
 }
 
 /* while a floor card is showing, the room caption (same corner) steps aside */
@@ -466,9 +464,7 @@ html:not(.has-3d) .layer-labels {
     min-height: 40px;
     border: 1px solid rgba(255, 255, 255, 0.22);
     border-radius: 999px;
-    background: rgba(28, 23, 19, 0.45);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+    background: rgba(23, 19, 15, 0.7);
     color: var(--on-dark);
     font-size: var(--fs-xs);
     font-weight: 500;

@@ -452,6 +452,7 @@ function start(THREE, RoomEnvironment) {
         raf = 0;
         if (!running) return;
         raf = window.requestAnimationFrame(frame);
+        if (!compiled) return;
         const dt = Math.min(0.05, last ? (now - last) / 1000 : 1 / 60);
         last = now;
         const target = progress();
@@ -478,8 +479,17 @@ function start(THREE, RoomEnvironment) {
     new ResizeObserver(resize).observe(visual);
     resize();
     update(shown);
-    renderer.render(scene, camera);
-    section.classList.add('is-ready');
+    // compile the shaders in the background (where the browser can), so the page doesn't hitch
+    // while the visitor scrolls toward the section; then the first frame
+    let compiled = false;
+    const firstFrame = () => {
+        compiled = true;
+        dirty = true;
+        renderer.render(scene, camera);
+        section.classList.add('is-ready');
+    };
+    if (renderer.compileAsync && renderer.extensions.has('KHR_parallel_shader_compile')) renderer.compileAsync(scene, camera).then(firstFrame, firstFrame);
+    else firstFrame();
 
     new IntersectionObserver(([entry]) => (entry.isIntersecting ? play() : stop())).observe(section);
     document.addEventListener('visibilitychange', () => (document.hidden ? stop() : play()));

@@ -33,7 +33,7 @@
         window.addEventListener('load', toTop, { once: true });
     }
 
-    const V = '?v=20261201';
+    const V = '?v=20261202';
     const small = window.matchMedia('(max-width: 1023px)').matches;
     const url = (small ? video.dataset.srcMobile : video.dataset.src) + V;
 
@@ -160,6 +160,7 @@
     // only work while the hero is on screen
     new IntersectionObserver(([entry]) => {
         onScreen = entry.isIntersecting;
+        document.documentElement.classList.toggle('in-hero', onScreen);   // css/base.css: no glass header over the video
         if (onScreen) play(); else stop();
     }).observe(hero);
     document.addEventListener('visibilitychange', () => (document.hidden ? stop() : play()));
